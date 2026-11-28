@@ -2,7 +2,6 @@ package;
 
 import animate.FlxAnimate;
 import animate.FlxAnimateFrames;
-import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.addons.display.FlxBackdrop;
@@ -53,9 +52,10 @@ class ResultsState extends MusicBeatState
 	var title:String;
 	var onExit:Void->Void;
 
-	var camFront:FlxCamera;
-	var camTitle:FlxCamera;
-	var camChars:FlxCamera;
+	var camMain:SwagCamera;
+	var camFront:SwagCamera;
+	var camTitle:SwagCamera;
+	var camChars:SwagCamera;
 
 	var rank:String = 'shit';
 	var targetNum:Int = 0;
@@ -156,32 +156,29 @@ class ResultsState extends MusicBeatState
 		targetNum = Std.int(Math.max(0, Math.min(100, stats.accuracy * 100 + 0.0001)));
 		rank = getFromNum(targetNum);
 
-		FlxG.camera.bgColor = 0xffFECC5C;
-		FlxG.camera.width = Std.int(FlxG.camera.width * 1.25);
-		FlxG.camera.height = Std.int(FlxG.camera.height * 1.25);
-		FlxG.camera.setPosition((FlxG.width - FlxG.camera.width) * 0.5, 0);
-		FlxG.camera.scroll.x = FlxG.camera.x;
+		camMain = new SwagCamera();
+		FlxG.cameras.reset(camMain);
 
-		FlxG.camera.angle = -3.8;
+		camMain.bgColor = 0xffFECC5C;
+		camMain.width = Std.int(FlxG.width * 1.25);
+		camMain.height = Std.int(FlxG.height * 1.25);
+		camMain.setPosition((FlxG.width - camMain.width) * 0.5, 0);
+		camMain.scroll.x = camMain.x;
+		camMain.scrollAngle = -3.8;
 
-		camChars = new FlxCamera();
+		camChars = new SwagCamera();
 		camChars.bgColor = 0x00000000;
 		FlxG.cameras.add(camChars, false);
 
-		camTitle = new FlxCamera(Std.int(FlxG.camera.x), 0, FlxG.camera.width, FlxG.camera.height);
+		camTitle = new SwagCamera(camMain.x, camMain.y, camMain.width, camMain.height);
 		camTitle.bgColor = 0x00000000;
-		camTitle.angle = FlxG.camera.angle;
-		camTitle.scroll.x = FlxG.camera.scroll.x;
+		camTitle.scrollAngle = camMain.scrollAngle;
+		camTitle.scroll.copyFrom(camMain.scroll);
 		FlxG.cameras.add(camTitle, false);
 
-		camFront = new FlxCamera();
+		camFront = new SwagCamera();
 		camFront.bgColor = 0x00000000;
 		FlxG.cameras.add(camFront, false);
-
-		FlxG.camera.antialiasing = true;
-		camChars.antialiasing = true;
-		camTitle.antialiasing = true;
-		camFront.antialiasing = true;
 
 		for (idx => i in [-1, 1])
 		{
@@ -266,7 +263,7 @@ class ResultsState extends MusicBeatState
 
 		var blehh:FlxSkewedSprite = new FlxSkewedSprite(-50, -490);
 		blehh.makeGraphic(Std.int(FlxG.width * 1.25), 400, FlxColor.BLACK);
-		blehh.skew.y = FlxG.camera.angle;
+		blehh.skew.y = camMain.scrollAngle;
 		blehh.antialiasing = true;
 		blehh.cameras = [camFront];
 		FlxTween.tween(blehh, {y: -300}, 7 / 24, {ease: FlxEase.quartOut, startDelay: 3 / 24});

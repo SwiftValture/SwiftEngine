@@ -236,6 +236,15 @@ class FreeplayState extends MusicBeatState
 			if (controls.UI_RIGHT_P)
 				changeDiff(1);
 
+			if (FlxG.keys.justPressed.TAB)
+			{
+				selectedSomethin = true;
+				if (previewTimer != null)
+					previewTimer.cancel();
+				FlxG.sound.play(Paths.sound('confirmMenu'));
+				FlxG.switchState(new characterSelect.CharacterSelectState());
+			}
+
 			if (controls.BACK)
 			{
 				FlxG.sound.play(Paths.sound('cancelMenu'));

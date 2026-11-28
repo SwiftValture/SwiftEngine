@@ -6,9 +6,9 @@ function create()
 	setOpponentNotesVisible(false);
 }
 
-function postCreate()
+function onRestart()
 {
-	FlxG.camera.bgColor = FlxColor.fromRGB(255, 255, 255, 255);
+	setDefaultCamZoom(1.2);
 }
 
 function stepHit(curStep)

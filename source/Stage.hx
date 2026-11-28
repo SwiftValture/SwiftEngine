@@ -424,6 +424,11 @@ class Stage
 		callScript('update', [elapsed, inCutscene]);
 	}
 
+	public function restart():Void
+	{
+		callScript('onRestart');
+	}
+
 	public function onSongStart(song:String):Void
 	{
 		callScript('onSongStart', [song]);

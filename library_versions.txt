@@ -1,11 +1,11 @@
 haxe: [4.3.7]
 discord_rpc: [git]
 flixel-addons: [3.2.2]
-flixel-animate: [1.5.0] git
+flixel-animate: [1.5.0]
 flixel-ui: [2.4.0]
-flixel: [5.6.0] 6.2.0
+flixel: [5.6.0]
 foxlite: [0.1.1]
-hscript: [2.7.0]
+hscript: [https://github.com/CodenameCrew/hscript-improved] //because why not
 hxCodec: [2.6.1]
 hxcpp-debug-server: [1.2.4]
 hxcpp: [4.3.2]

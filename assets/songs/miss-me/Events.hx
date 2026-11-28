@@ -17,29 +17,32 @@ function stepHit(step)
 			}
 
 		case 144:
-			FlxTween.globalManager.cancelTweensOf(camHUD, ['alpha']);
+			FlxTween.cancelTweensOf(camHUD);
 			camHUD.alpha = 1.0;
+			camGame.alpha = 1.0;
 		case 248:
 			dad.playAnim("laugh", true);
 			FlxTween.cancelTweensOf(camGame);
-			FlxTween.tween(camGame, {angle: -1}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
+			FlxTween.tween(camGame, {scrollAngle: -1}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
 			moveCamera(true);
+			setCameraOffset('dad', 0, -100);
 		case 250:
 			dad.playAnim("laugh", true);
 			FlxTween.cancelTweensOf(camGame);
-			FlxTween.tween(camGame, {angle: -2}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
+			FlxTween.tween(camGame, {scrollAngle: -2}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
 		case 252:
 			dad.playAnim("laugh", true);
 			FlxTween.cancelTweensOf(camGame);
-			FlxTween.tween(camGame, {angle: -3}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
+			FlxTween.tween(camGame, {scrollAngle: -3}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
 		case 254:
 			dad.playAnim("laugh", true);
 			FlxTween.cancelTweensOf(camGame);
-			FlxTween.tween(camGame, {angle: -4}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
+			FlxTween.tween(camGame, {scrollAngle: -4}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
 		case 256:
 			FlxTween.cancelTweensOf(camGame);
-			FlxTween.tween(camGame, {angle: 0}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
+			FlxTween.tween(camGame, {scrollAngle: 0}, Conductor.stepCrochet / 1000 * 5, {ease: FlxEase.quartOut});
 			moveCamera(true);
+			setCameraOffset('dad', 0, 0);
 		case 292:
 			dad.playSpecialAnim("dance1");
 		case 314:

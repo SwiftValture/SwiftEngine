@@ -1144,6 +1144,7 @@ class PlayState extends MusicBeatState
 		startedCountdown = false;
 
 		scripts.call('onRestart');
+		stage.restart();
 
 		restartTimer.start(fromDeath ? 0.3 : VWOOSH_TIME, function(_) startCountdown());
 	}

@@ -61,9 +61,29 @@ function onSongStart(song)
 	};
 
 	video.playVideo("assets/music/intro.mp4");
+}
 
-	trace(Type.getInstanceFields(Type.getClass(video)));
-	trace(Type.getInstanceFields(Type.getClass(video.bitmap)));
+function onRestart()
+{
+	if (video != null)
+	{
+		video.finishCallback = null;
+		video.bitmap.stop();
+		remove(video);
+		video.destroy();
+		video = null;
+	}
+
+	if (bgShaderTween != null)
+	{
+		bgShaderTween.cancel();
+		bgShaderTween = null;
+	}
+
+	FlxTween.cancelTweensOf(gradient);
+	gradient.alpha = 1;
+
+	bgShader.u_mix.value = [0.0];
 }
 
 function getShaderTime()
@@ -106,15 +126,15 @@ function tweenMix(from, to)
 
 function stepHit(curStep)
 {
+	if (curStep >= 2 && black != null)
+	{
+		remove(black);
+		black.destroy();
+		black = null;
+	}
+
 	switch (curStep)
 	{
-		case 2:
-			if (black != null)
-			{
-				remove(black);
-				black.destroy();
-				black = null;
-			}
 		case 112:
 			FlxTween.tween(gradient, {alpha: 0.0001}, 1.25, {ease: FlxEase.cubeIn});
 		case 248:
