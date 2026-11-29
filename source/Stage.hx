@@ -251,7 +251,7 @@ class Stage
 		{
 			PlayState.instance.isForcedCam = false;
 		});
-		v.set('Std', Std);
+		v.set('Std', ScriptStd);
 		v.set('Math', Math);
 		v.set('fpsLerp', CoolUtil.fpsLerp);
 		v.set('Reflect', Reflect);

@@ -51,7 +51,7 @@ class SustainTrail extends FlxSprite
 
 		setIndices(TRIANGLE_VERTEX_INDICES);
 		this.active = false;
-		alpha = 0.6;
+		alpha = 1.0;
 		triggerRedraw();
 	}
 

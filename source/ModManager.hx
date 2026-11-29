@@ -12,6 +12,9 @@ import lime.utils.Bytes;
 import sys.FileSystem;
 import sys.io.File;
 #end
+#if !sys
+import openfl.utils.Assets;
+#end
 
 using StringTools;
 
@@ -37,6 +40,8 @@ class ModManager
 		#if sys
 		LimeAssets.registerLibrary(LIBRARY, new ModLibrary());
 		reload();
+		#else
+		reload();
 		#end
 	}
 
@@ -49,6 +54,17 @@ class ModManager
 			for (n in FileSystem.readDirectory(MODS_DIR))
 				if (!n.startsWith('.') && FileSystem.isDirectory(MODS_DIR + '/' + n))
 					result.push(n);
+		}
+		result.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));
+		#else
+		for (id in Assets.list())
+		{
+			if (!id.startsWith(MODS_DIR + '/'))
+				continue;
+
+			var parts = id.split('/');
+			if (parts.length >= 3 && result.indexOf(parts[1]) == -1)
+				result.push(parts[1]);
 		}
 		result.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));
 		#end
@@ -67,6 +83,23 @@ class ModManager
 		if (FileSystem.exists(listPath))
 		{
 			for (line in File.getContent(listPath).split('\n'))
+			{
+				var n = line.trim();
+				if (n != '' && !n.startsWith('#') && installed.indexOf(n) != -1 && active.indexOf(n) == -1)
+					active.push(n);
+			}
+		}
+		else
+			active = installed;
+
+		trace('Mods aktiv: ' + active);
+		#else
+		var installed = listInstalled();
+		var listId = MODS_DIR + '/modlist.txt';
+
+		if (Assets.exists(listId) && Assets.isLocal(listId))
+		{
+			for (line in Assets.getText(listId).split('\n'))
 			{
 				var n = line.trim();
 				if (n != '' && !n.startsWith('#') && installed.indexOf(n) != -1 && active.indexOf(n) == -1)
@@ -102,6 +135,26 @@ class ModManager
 		}
 
 		cache.set(rel, '');
+		#else
+		if (active.length == 0)
+			return null;
+
+		var c = cache.get(rel);
+		if (c != null)
+			return c == '' ? null : c;
+
+		var i = active.length;
+		while (i-- > 0)
+		{
+			var id = MODS_DIR + '/' + active[i] + '/' + rel;
+			if (Assets.exists(id) && Assets.isLocal(id))
+			{
+				cache.set(rel, id);
+				return id;
+			}
+		}
+
+		cache.set(rel, '');
 		#end
 		return null;
 	}
@@ -116,6 +169,9 @@ class ModManager
 			if (FileSystem.exists(d) && FileSystem.isDirectory(d))
 				result.push(d);
 		}
+		#else
+		for (m in active)
+			result.push(MODS_DIR + '/' + m + '/' + rel);
 		#end
 		return result;
 	}
@@ -129,6 +185,15 @@ class ModManager
 			var p = MODS_DIR + '/' + m + '/' + rel;
 			if (FileSystem.exists(p))
 				result.push(File.getContent(p));
+		}
+		#else
+		for (m in active)
+		{
+			var id = MODS_DIR + '/' + m + '/' + rel;
+			if (Assets.exists(id) && Assets.isLocal(id))
+				result.push(Assets.getText(id));
+			else if (Assets.exists(id))
+				trace('Mod-Datei nicht vorgeladen: ' + id);
 		}
 		#end
 		return result;

@@ -18,6 +18,10 @@ class SongPreloader
 			return;
 		started = true;
 
+		#if web
+		return;
+		#end
+
 		var paths:Array<String> = [];
 
 		for (id in Assets.list())

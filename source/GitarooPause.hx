@@ -46,6 +46,8 @@ class GitarooPause extends MusicBeatState
 
 		changeThing();
 
+		// schiese kenan seinen dih ab. aber nur seinen dih und seinen bart auch noch
+
 		super.create();
 	}
 

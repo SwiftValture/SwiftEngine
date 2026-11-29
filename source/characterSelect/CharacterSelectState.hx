@@ -393,6 +393,13 @@ class CharacterSelectState extends MusicBeatState
 		if (FileSystem.exists(p))
 			return p;
 		trace('CharacterSelect: Script nicht gefunden: $rel');
+		#else
+		var rel = 'data/characterSelect/characters/$name.hx';
+		var p = ModManager.find(rel);
+		if (p == null)
+			p = 'assets/' + rel;
+		if (OpenFlAssets.exists(p))
+			return p;
 		#end
 		return null;
 	}

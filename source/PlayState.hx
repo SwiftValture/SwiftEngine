@@ -151,8 +151,7 @@ class PlayState extends MusicBeatState
 
 	var defaultCamZoom:Float = 1.05;
 	var cameraZoomTarget:{zoom:Float} = {zoom: 1.05};
-	var cameraBopZoom:Float = 0;
-	var lastCamZoom:Float = -1;
+	var cameraBopMultiplier:Float = 1.0;
 
 	public static var daPixelZoom:Float = 6;
 
@@ -481,13 +480,13 @@ class PlayState extends MusicBeatState
 						camFollow.y = -2050;
 						camFollow.x += 200;
 						FlxG.camera.focusOn(camFollow.getPosition());
-						FlxG.camera.zoom = 1.5;
+						cameraZoomTarget.zoom = 1.5;
 
 						new FlxTimer().start(0.8, function(tmr:FlxTimer)
 						{
 							camHUD.visible = true;
 							remove(blackScreen);
-							FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, 2.5, {
+							FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom}, 2.5, {
 								ease: FlxEase.quadInOut,
 								onComplete: function(twn:FlxTween)
 								{
@@ -549,7 +548,11 @@ class PlayState extends MusicBeatState
 		scripts.set('camHUD', camHUD);
 		scripts.set('comboGroup', comboGroup);
 		scripts.set('defaultCamZoom', defaultCamZoom);
-		scripts.set('cameraBopZoom', cameraBopZoom);
+		scripts.set('bopCamera', function(?amount:Float, ?hud:Float)
+		{
+			cameraBopMultiplier = 1.0 + (amount ?? camZoomAmount);
+			camHUD.zoom += (hud ?? camHUDZoomAmount);
+		});
 		scripts.set('FishEyeShader', FishEyeShader);
 		scripts.set('ShaderFilter', ShaderFilter);
 		scripts.set('setScrollSpeed', function(value:Float)
@@ -681,14 +684,14 @@ class PlayState extends MusicBeatState
 		vid.finishCallback = function()
 		{
 			remove(blackShit);
-			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, (Conductor.crochet / 1000) * 5, {ease: FlxEase.quadInOut});
+			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom}, (Conductor.crochet / 1000) * 5, {ease: FlxEase.quadInOut});
 			startCountdown();
 			cameraMovement();
 		};
 
 		if (zoomIn)
 		{
-			FlxG.camera.zoom = defaultCamZoom * 1.2;
+			cameraZoomTarget.zoom = defaultCamZoom * 1.2;
 
 			camFollow.x += 100;
 			camFollow.y += 100;
@@ -1108,7 +1111,7 @@ class PlayState extends MusicBeatState
 
 		gfSpeed = 1;
 		camZooming = false;
-		cameraBopZoom = 0;
+		cameraBopMultiplier = 1.0;
 		camHUD.zoom = 1;
 		defaultCamZoom = stage.defaultCamZoom;
 		cameraZoomTarget.zoom = defaultCamZoom;
@@ -1161,7 +1164,7 @@ class PlayState extends MusicBeatState
 
 	function tweenCamIn():Void
 	{
-		FlxTween.tween(FlxG.camera, {zoom: 1.3}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
+		FlxTween.tween(cameraZoomTarget, {zoom: 1.3}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
 	}
 
 	var frozenTweens:Array<FlxTween> = [];
@@ -1446,15 +1449,11 @@ class PlayState extends MusicBeatState
 		{
 			var factor:Float = Math.pow(0.95, elapsed * 60);
 
-			cameraBopZoom = FlxMath.lerp(0, cameraBopZoom, factor);
+			cameraBopMultiplier = FlxMath.lerp(1.0, cameraBopMultiplier, factor);
 			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, factor);
 		}
 
-		if (lastCamZoom >= 0)
-			cameraBopZoom += FlxG.camera.zoom - lastCamZoom;
-
-		FlxG.camera.zoom = cameraZoomTarget.zoom + cameraBopZoom;
-		lastCamZoom = FlxG.camera.zoom;
+		FlxG.camera.zoom = cameraZoomTarget.zoom * cameraBopMultiplier;
 
 		#if debug
 		FlxG.watch.addQuick("followLerp", FlxG.camera.followLerp);
@@ -1758,7 +1757,7 @@ class PlayState extends MusicBeatState
 
 			var trailSpeed:Float = noteScrollSpeed / 0.45;
 			t.scrollSpeed = trailSpeed;
-			t.alpha = t.dropped ? 0.3 : 0.6;
+			t.alpha = t.dropped ? 0.3 : 1.0;
 			t.updateClipping(t.clipTime);
 			var fullyClipped:Bool = !t.visible;
 
@@ -2604,9 +2603,9 @@ class PlayState extends MusicBeatState
 
 		if (camZoomPref && camZoomMode == "step")
 		{
-			if (camZooming && FlxG.camera.zoom < 1.35 && curStep % camZoomInterval == 0)
+			if (camZooming && camHUD.zoom < 1.35 && curStep % camZoomInterval == 0)
 			{
-				cameraBopZoom += camZoomAmount;
+				cameraBopMultiplier = 1.0 + camZoomAmount;
 				camHUD.zoom += camHUDZoomAmount;
 			}
 		}
@@ -2637,15 +2636,15 @@ class PlayState extends MusicBeatState
 
 		if (camZoomPref)
 		{
-			if (curSong.toLowerCase() == 'milf' && curBeat >= 168 && curBeat < 200 && camZooming && FlxG.camera.zoom < 1.35)
+			if (curSong.toLowerCase() == 'milf' && curBeat >= 168 && curBeat < 200 && camZooming && camHUD.zoom < 1.35)
 			{
-				cameraBopZoom += 0.015;
+				cameraBopMultiplier = 1.015;
 				camHUD.zoom += 0.03;
 			}
 
-			if (camZooming && FlxG.camera.zoom < 1.35 && camZoomMode == "beat" && curBeat % camZoomInterval == 0)
+			if (camZooming && camHUD.zoom < 1.35 && camZoomMode == "beat" && curBeat % camZoomInterval == 0)
 			{
-				cameraBopZoom += camZoomAmount;
+				cameraBopMultiplier = 1.0 + camZoomAmount;
 				camHUD.zoom += camHUDZoomAmount;
 			}
 		}

@@ -143,7 +143,7 @@ class Character extends FlxAnimate
 		interp.variables.set('PlayState', PlayState);
 		interp.variables.set('FlxAnimate', FlxAnimate);
 		interp.variables.set('FlxAnimateFrames', FlxAnimateFrames);
-		interp.variables.set('Std', Std);
+		interp.variables.set('Std', ScriptStd);
 		interp.variables.set('Math', Math);
 
 		try

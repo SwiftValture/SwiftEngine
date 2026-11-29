@@ -79,10 +79,8 @@ class NoteSkin
 		if (base != null)
 			result = lookup(base, song, result);
 
-		#if sys
 		for (txt in ModManager.readAll(rel))
 			result = lookup(txt, song, result);
-		#end
 
 		return result;
 	}
@@ -103,11 +101,9 @@ class NoteSkin
 
 	static function readText(rel:String):Null<String>
 	{
-		#if sys
 		var modId:Null<String> = ModManager.find(rel);
 		if (modId != null)
 			return Assets.getText(modId);
-		#end
 
 		var p:String = 'assets/' + rel;
 		return Assets.exists(p) ? Assets.getText(p) : null;

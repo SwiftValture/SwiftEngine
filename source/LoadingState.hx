@@ -58,7 +58,10 @@ class LoadingState extends MusicBeatState
 			var introComplete = callbacks.add("introComplete");
 			checkLoadSong(getSongPath());
 			if (PlayState.SONG.needsVoices)
-				checkLoadSong(getVocalPath());
+			{
+				for (v in getVocalPaths())
+					checkLoadSong(v);
+			}
 			checkLibrary("shared");
 			if (PlayState.storyWeek > 0)
 				checkLibrary("week" + PlayState.storyWeek);
@@ -150,6 +153,11 @@ class LoadingState extends MusicBeatState
 		return Paths.voices(PlayState.SONG.song);
 	}
 
+	static function getVocalPaths():Array<String>
+	{
+		return Paths.voicesFiles(PlayState.SONG.song);
+	}
+
 	inline static public function loadAndSwitchState(target:FlxState, stopMusic = false)
 	{
 		FlxG.switchState(getNextState(target, stopMusic));
@@ -159,8 +167,9 @@ class LoadingState extends MusicBeatState
 	{
 		Paths.setCurrentLevel("week" + PlayState.storyWeek);
 		#if NO_PRELOAD_ALL
-		var loaded = isSoundLoaded(getSongPath())
-			&& (!PlayState.SONG.needsVoices || isSoundLoaded(getVocalPath()))
+		var loaded = isLibraryLoaded("songs")
+			&& isSoundLoaded(getSongPath())
+			&& (!PlayState.SONG.needsVoices || allLoaded(getVocalPaths()))
 			&& isLibraryLoaded("shared");
 
 		if (!loaded)
@@ -176,6 +185,14 @@ class LoadingState extends MusicBeatState
 	static function isSoundLoaded(path:String):Bool
 	{
 		return Assets.cache.hasSound(path);
+	}
+
+	static function allLoaded(paths:Array<String>):Bool
+	{
+		for (p in paths)
+			if (!isSoundLoaded(p))
+				return false;
+		return true;
 	}
 
 	static function isLibraryLoaded(library:String):Bool

@@ -7,9 +7,34 @@ import openfl.utils.Assets as OpenFlAssets;
 
 class Paths
 {
-	inline public static var SOUND_EXT = #if web "mp3" #else "ogg" #end;
+	inline public static var SOUND_EXT = "ogg";
 
 	static var currentLevel:String;
+
+	static var songDirCache:Map<String, String> = new Map();
+
+	static function songDir(song:String):String
+	{
+		var low:String = song.toLowerCase();
+
+		var cached:Null<String> = songDirCache.get(low);
+		if (cached != null)
+			return cached;
+
+		#if web
+		for (id in OpenFlAssets.list())
+		{
+			var parts:Array<String> = id.split('/');
+			if (parts.length >= 3 && parts[parts.length - 3] == 'songs' && parts[parts.length - 2].toLowerCase() == low)
+			{
+				songDirCache.set(low, parts[parts.length - 2]);
+				return parts[parts.length - 2];
+			}
+		}
+		#end
+
+		return low;
+	}
 
 	static public function setCurrentLevel(name:String)
 	{
@@ -96,7 +121,7 @@ class Paths
 
 	inline static public function voices(song:String, suffix:String = '')
 	{
-		var rel = 'songs/${song.toLowerCase()}/Voices${suffix}.$SOUND_EXT';
+		var rel = 'songs/${songDir(song)}/Voices${suffix}.$SOUND_EXT';
 		var mod = ModManager.find(rel);
 		return mod != null ? mod : 'songs:assets/' + rel;
 	}
@@ -113,7 +138,7 @@ class Paths
 
 	inline static public function inst(song:String)
 	{
-		var rel = 'songs/${song.toLowerCase()}/Inst.$SOUND_EXT';
+		var rel = 'songs/${songDir(song)}/Inst.$SOUND_EXT';
 		var mod = ModManager.find(rel);
 		return mod != null ? mod : 'songs:assets/' + rel;
 	}

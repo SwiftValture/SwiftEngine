@@ -2,6 +2,7 @@ package;
 
 import hscript.Interp;
 import hscript.Parser;
+import openfl.utils.Assets;
 #if sys
 import sys.FileSystem;
 import sys.io.File;
@@ -48,12 +49,25 @@ class ScriptHandler
 
 			loadFile(folder + '/' + file, file);
 		}
+		#else
+		var prefix:String = folder.endsWith('/') ? folder : folder + '/';
+		var ids:Array<String> = [];
+
+		for (id in Assets.list())
+		{
+			if (id.startsWith(prefix) && id.toLowerCase().endsWith('.hx') && id.indexOf('/', prefix.length) == -1)
+				ids.push(id);
+		}
+
+		ids.sort(function(a, b) return a < b ? -1 : (a > b ? 1 : 0));
+
+		for (id in ids)
+			loadFile(id, id.substr(prefix.length));
 		#end
 	}
 
 	public function loadFile(path:String, name:String):Bool
 	{
-		#if sys
 		try
 		{
 			var interp = new Interp();
@@ -62,7 +76,15 @@ class ScriptHandler
 				interp.variables.set(key, variables.get(key));
 
 			var parser = new Parser();
-			var program = parser.parseString(File.getContent(path));
+			#if sys
+			var code:String = File.getContent(path);
+			#else
+			var code:String = Assets.exists(path) ? Assets.getText(path) : null;
+			if (code == null)
+				return false;
+			#end
+
+			var program = parser.parseString(code);
 
 			interp.execute(program);
 
@@ -75,7 +97,6 @@ class ScriptHandler
 		{
 			trace('HScript error in ' + name + ': ' + e);
 		}
-		#end
 
 		return false;
 	}
