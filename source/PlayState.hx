@@ -151,7 +151,8 @@ class PlayState extends MusicBeatState
 
 	var defaultCamZoom:Float = 1.05;
 	var cameraZoomTarget:{zoom:Float} = {zoom: 1.05};
-	var cameraBopMultiplier:Float = 1.0;
+	var cameraBopZoom:Float = 0;
+	var lastCamZoom:Float = -1;
 
 	public static var daPixelZoom:Float = 6;
 
@@ -480,13 +481,13 @@ class PlayState extends MusicBeatState
 						camFollow.y = -2050;
 						camFollow.x += 200;
 						FlxG.camera.focusOn(camFollow.getPosition());
-						cameraZoomTarget.zoom = 1.5;
+						FlxG.camera.zoom = 1.5;
 
 						new FlxTimer().start(0.8, function(tmr:FlxTimer)
 						{
 							camHUD.visible = true;
 							remove(blackScreen);
-							FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom}, 2.5, {
+							FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, 2.5, {
 								ease: FlxEase.quadInOut,
 								onComplete: function(twn:FlxTween)
 								{
@@ -548,11 +549,7 @@ class PlayState extends MusicBeatState
 		scripts.set('camHUD', camHUD);
 		scripts.set('comboGroup', comboGroup);
 		scripts.set('defaultCamZoom', defaultCamZoom);
-		scripts.set('bopCamera', function(?amount:Float, ?hud:Float)
-		{
-			cameraBopMultiplier = 1.0 + (amount ?? camZoomAmount);
-			camHUD.zoom += (hud ?? camHUDZoomAmount);
-		});
+		scripts.set('cameraBopZoom', cameraBopZoom);
 		scripts.set('FishEyeShader', FishEyeShader);
 		scripts.set('ShaderFilter', ShaderFilter);
 		scripts.set('setScrollSpeed', function(value:Float)
@@ -684,14 +681,14 @@ class PlayState extends MusicBeatState
 		vid.finishCallback = function()
 		{
 			remove(blackShit);
-			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom}, (Conductor.crochet / 1000) * 5, {ease: FlxEase.quadInOut});
+			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, (Conductor.crochet / 1000) * 5, {ease: FlxEase.quadInOut});
 			startCountdown();
 			cameraMovement();
 		};
 
 		if (zoomIn)
 		{
-			cameraZoomTarget.zoom = defaultCamZoom * 1.2;
+			FlxG.camera.zoom = defaultCamZoom * 1.2;
 
 			camFollow.x += 100;
 			camFollow.y += 100;
@@ -1111,7 +1108,7 @@ class PlayState extends MusicBeatState
 
 		gfSpeed = 1;
 		camZooming = false;
-		cameraBopMultiplier = 1.0;
+		cameraBopZoom = 0;
 		camHUD.zoom = 1;
 		defaultCamZoom = stage.defaultCamZoom;
 		cameraZoomTarget.zoom = defaultCamZoom;
@@ -1164,7 +1161,7 @@ class PlayState extends MusicBeatState
 
 	function tweenCamIn():Void
 	{
-		FlxTween.tween(cameraZoomTarget, {zoom: 1.3}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
+		FlxTween.tween(FlxG.camera, {zoom: 1.3}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
 	}
 
 	var frozenTweens:Array<FlxTween> = [];
@@ -1449,11 +1446,15 @@ class PlayState extends MusicBeatState
 		{
 			var factor:Float = Math.pow(0.95, elapsed * 60);
 
-			cameraBopMultiplier = FlxMath.lerp(1.0, cameraBopMultiplier, factor);
+			cameraBopZoom = FlxMath.lerp(0, cameraBopZoom, factor);
 			camHUD.zoom = FlxMath.lerp(1, camHUD.zoom, factor);
 		}
 
-		FlxG.camera.zoom = cameraZoomTarget.zoom * cameraBopMultiplier;
+		if (lastCamZoom >= 0)
+			cameraBopZoom += FlxG.camera.zoom - lastCamZoom;
+
+		FlxG.camera.zoom = cameraZoomTarget.zoom + cameraBopZoom;
+		lastCamZoom = FlxG.camera.zoom;
 
 		#if debug
 		FlxG.watch.addQuick("followLerp", FlxG.camera.followLerp);
@@ -2603,9 +2604,9 @@ class PlayState extends MusicBeatState
 
 		if (camZoomPref && camZoomMode == "step")
 		{
-			if (camZooming && camHUD.zoom < 1.35 && curStep % camZoomInterval == 0)
+			if (camZooming && FlxG.camera.zoom < 1.35 && curStep % camZoomInterval == 0)
 			{
-				cameraBopMultiplier = 1.0 + camZoomAmount;
+				cameraBopZoom += camZoomAmount;
 				camHUD.zoom += camHUDZoomAmount;
 			}
 		}
@@ -2636,15 +2637,15 @@ class PlayState extends MusicBeatState
 
 		if (camZoomPref)
 		{
-			if (curSong.toLowerCase() == 'milf' && curBeat >= 168 && curBeat < 200 && camZooming && camHUD.zoom < 1.35)
+			if (curSong.toLowerCase() == 'milf' && curBeat >= 168 && curBeat < 200 && camZooming && FlxG.camera.zoom < 1.35)
 			{
-				cameraBopMultiplier = 1.015;
+				cameraBopZoom += 0.015;
 				camHUD.zoom += 0.03;
 			}
 
-			if (camZooming && camHUD.zoom < 1.35 && camZoomMode == "beat" && curBeat % camZoomInterval == 0)
+			if (camZooming && FlxG.camera.zoom < 1.35 && camZoomMode == "beat" && curBeat % camZoomInterval == 0)
 			{
-				cameraBopMultiplier = 1.0 + camZoomAmount;
+				cameraBopZoom += camZoomAmount;
 				camHUD.zoom += camHUDZoomAmount;
 			}
 		}

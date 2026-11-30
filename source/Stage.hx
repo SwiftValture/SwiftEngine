@@ -32,6 +32,7 @@ import shaderslmfao.Vinegar;
 import shaderslmfao.GausianBlur;
 import shaderslmfao.WarpShader;
 import shaderslmfao.FishEyeShader;
+import shaderslmfao.PixelPerfectShader;
 import ui.PreferencesMenu;
 #if (VIDEOS_ALLOWED && !html5)
 import hxcodec.VideoSprite;
@@ -279,6 +280,7 @@ class Stage
 		v.set('ShaderFilter', ShaderFilter);
 		v.set('AdjustColorShader', AdjustColorShader);
 		v.set('FishEyeShader', FishEyeShader);
+		v.set('PixelPerfectShader', PixelPerfectShader);
 		v.set('BuildingShaders', BuildingShaders);
 		v.set('RainShader', RainShader);
 		v.set('MissMeShader', MissMeShader);

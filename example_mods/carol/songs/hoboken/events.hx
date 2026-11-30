@@ -1,3 +1,6 @@
+var dih = 0;
+var fish = null;
+
 function create()
 {
 	setCameraOffset('dad', 200, 150);
@@ -5,8 +8,12 @@ function create()
 	setDefaultCamZoom(0.9);
 
 	fish = new FishEyeShader();
-	fish.dist.value = [0.03];
-	// FlxG.camera.filters = [new ShaderFilter(fish)];
+	FlxG.camera.filters = [new ShaderFilter(fish)];
+}
+
+function update(elapsed)
+{
+	fish.dist.value = [dih];
 }
 
 function stepHit(curStep)
@@ -474,6 +481,19 @@ function stepHit(curStep)
 			camGame.zoom += 0.01;
 			camHUD.zoom += 0.03;
 
+			// tweentheshader 0.03;
+
+			FlxTween.num(dih, 0.08, Conductor.stepCrochet / 1000 * 4, {
+				ease: FlxEase.quadInOut,
+				onUpdate: function(tween)
+				{
+					dih = tween.value;
+				},
+				onComplete: function(tween)
+				{
+					dih = 0;
+				}
+			});
 		case 512:
 			camGame.zoom += 0.01;
 			camHUD.zoom += 0.03;

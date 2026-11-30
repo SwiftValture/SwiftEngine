@@ -29,7 +29,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -40,7 +40,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.2}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.2);
@@ -50,10 +50,11 @@ function stepHit(curStep)
 		case 256:
 			// Camera Movement | time: 21694.634146 | params: [0]
 
+		case 257:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -67,7 +68,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -78,7 +79,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.2}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.2);
@@ -86,23 +87,22 @@ function stepHit(curStep)
 			});
 
 		case 384:
-			// Camera Movement | time: 32542.372881 | params: [0]
-
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
 				}
 			});
+		// Camera Movement | time: 32584.634146 | params: [0]
 
 		case 388:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -110,22 +110,24 @@ function stepHit(curStep)
 			});
 
 		case 448:
+			// Camera Movement | time: 37966.634146 | params: [1]
+
+		case 449:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
 				}
 			});
-		// Camera Movement | time: 37966.634146 | params: [1]
 
 		case 464:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -136,7 +138,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -147,7 +149,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -158,7 +160,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 0.9}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 0.9);
@@ -174,22 +176,24 @@ function stepHit(curStep)
 			// Camera Movement | time: 44067 | params: [2]
 
 		case 576:
+			// Camera Movement | time: 48813.634146 | params: [1]
+
+		case 577:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
 				}
 			});
-		// Camera Movement | time: 48813.634146 | params: [1]
 
 		case 585:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.05}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.05);
@@ -200,7 +204,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -211,7 +215,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -227,7 +231,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 0.9}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 0.9);
@@ -238,22 +242,24 @@ function stepHit(curStep)
 			// Camera Movement | time: 54915 | params: [2]
 
 		case 704:
+			// Camera Movement | time: 59661.634146 | params: [1]
+
+		case 705:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
 				}
 			});
-		// Camera Movement | time: 59661.634146 | params: [1]
 
 		case 720:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -264,7 +270,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -275,7 +281,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -285,10 +291,11 @@ function stepHit(curStep)
 		case 768:
 			// Camera Movement | time: 65084.634146 | params: [0]
 
+		case 769:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -302,7 +309,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -313,7 +320,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.2}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.2);
@@ -323,10 +330,11 @@ function stepHit(curStep)
 		case 896:
 			// Camera Movement | time: 75931.634146 | params: [0]
 
+		case 897:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -339,7 +347,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -350,7 +358,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -361,7 +369,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1.1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1.1);
@@ -372,7 +380,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 1);
@@ -383,7 +391,7 @@ function stepHit(curStep)
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 0.9}, Conductor.stepCrochet / 1000 * 32, {
-				ease: FlxEase.expo,
+				ease: FlxEase.expoOut,
 				onComplete: function(tween)
 				{
 					setDefaultCamZoom(defaultCamZoom * 0.9);
@@ -399,6 +407,9 @@ function stepHit(curStep)
 			// Camera Movement | time: 87457 | params: [2]
 
 		case 1088:
+			// Camera Movement | time: 92203.634146 | params: [1]
+
+		case 1089:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
@@ -408,7 +419,6 @@ function stepHit(curStep)
 					setDefaultCamZoom(defaultCamZoom * 1);
 				}
 			});
-		// Camera Movement | time: 92203.634146 | params: [1]
 
 		case 1097:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
@@ -463,6 +473,9 @@ function stepHit(curStep)
 			// Camera Movement | time: 98305 | params: [2]
 
 		case 1216:
+			// Camera Movement | time: 103051.634146 | params: [1]
+
+		case 1217:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
@@ -472,7 +485,6 @@ function stepHit(curStep)
 					setDefaultCamZoom(defaultCamZoom * 1);
 				}
 			});
-		// Camera Movement | time: 103051.634146 | params: [1]
 
 		case 1232:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
@@ -508,6 +520,9 @@ function stepHit(curStep)
 			});
 
 		case 1280:
+			// Camera Movement | time: 108474.634146 | params: [1]
+
+		case 1281:
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 1}, Conductor.stepCrochet / 1000 * 32, {
@@ -517,11 +532,8 @@ function stepHit(curStep)
 					setDefaultCamZoom(defaultCamZoom * 1);
 				}
 			});
-		// Camera Movement | time: 108474.634146 | params: [1]
 
 		case 1296:
-			// Camera Movement | time: 109830.508475 | params: [2]
-
 			FlxTween.cancelTweensOf(cameraZoomTarget);
 
 			FlxTween.tween(cameraZoomTarget, {zoom: defaultCamZoom * 0.9}, Conductor.stepCrochet / 1000 * 32, {
@@ -531,5 +543,8 @@ function stepHit(curStep)
 					setDefaultCamZoom(defaultCamZoom * 0.9);
 				}
 			});
+
+		case 1297:
+			// Camera Movement | time: 109915.254237 | params: [2]
 	}
 }
