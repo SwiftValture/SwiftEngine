@@ -1,0 +1,18 @@
+var tex = null;
+tex = Paths.getSparrowAtlas('characters/spooky_dark');
+char.frames = tex;
+char.animation.addByIndices('danceLeft', 'Idle', [1, 2, 3, 4, 5, 6, 7, 8], "", 24, false);
+char.animation.addByIndices('danceRight', 'Idle', [9, 10, 11, 12, 13, 14, 15, 16], "", 24, false);
+char.quickAnimAdd('singUP', 'SingUP');
+char.quickAnimAdd('singLEFT', 'SingLEFT');
+char.quickAnimAdd('singRIGHT', 'SingRIGHT');
+char.quickAnimAdd('singDOWN', 'SingDOWN');
+char.quickAnimAdd('cheer', 'Cheer');
+char.loadOffsetFile(char.curCharacter);
+char.playAnim('danceRight');
+char.flipX = false;
+char.healthIcon = 'spooky';
+char.danceSides = true;
+char.holdTime = 6.1;
+char.danceInterval = 1;
+char.y = 300;

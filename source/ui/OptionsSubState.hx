@@ -23,7 +23,7 @@ class OptionsSubState extends MusicBeatSubstate
 		wasInSongMode = PreferencesMenu.inSongMode;
 		PreferencesMenu.inSongMode = false;
 
-		optCam = new FlxCamera();
+		optCam = new ShaderCamera();
 		optCam.bgColor = 0xFF000000;
 		FlxG.cameras.add(optCam, false);
 

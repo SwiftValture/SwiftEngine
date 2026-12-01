@@ -49,7 +49,7 @@ class ControlsMenu extends ui.OptionsState.Page
 	{
 		super();
 
-		menuCamera = new FlxCamera();
+		menuCamera = new ShaderCamera();
 		FlxG.cameras.add(menuCamera, false);
 		menuCamera.bgColor = 0x0;
 		camera = menuCamera;

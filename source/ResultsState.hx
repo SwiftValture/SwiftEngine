@@ -198,6 +198,7 @@ class ResultsState extends MusicBeatState
 		var diff:String = PlayState.difficulty != null ? PlayState.difficulty.toLowerCase() : 'hard';
 		songDifficulty = new FlxSprite(567, -100);
 		songDifficulty.loadGraphic(Paths.image('results/diff_' + diff));
+		songDifficulty.antialiasing = true;
 		songDifficulty.cameras = [camTitle];
 		add(songDifficulty);
 
@@ -738,6 +739,7 @@ class TallyCounter extends FlxSprite
 	public function new(x:Float, y:Float)
 	{
 		super(x, y);
+		antialiasing = true;
 		frames = Paths.getSparrowAtlas('results/tallieNumber');
 		for (i in 0...10)
 		{
@@ -772,6 +774,7 @@ class ScoreGuy extends FlxSprite
 	public function new(x:Float, y:Float)
 	{
 		super(x, y);
+		antialiasing = true;
 		frames = Paths.getSparrowAtlas('results/score-digital-numbers');
 		var names:Array<String> = ['ZERO', 'ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE'];
 		for (idx in 0...names.length)

@@ -134,7 +134,7 @@ class Character extends FlxAnimate
 		}
 
 		var parser = new Parser();
-		var interp = new Interp();
+		var interp = new ScriptInterp();
 
 		interp.variables.set('char', this);
 		interp.variables.set('Paths', Paths);

@@ -6,6 +6,7 @@ var trees;
 var bgLight;
 var stairsLight;
 var boy;
+var spook;
 var rainShader = null;
 var time = 0.0;
 
@@ -51,9 +52,13 @@ function create()
 	add(boyfriend);
 	add(dad);
 
-	boy = new Boyfriend(795, 450, 'bf');
+	boy = new Boyfriend(770, 450, 'bf');
 	boy.alpha = 0.001;
 	insertAfter(boyfriend, boy);
+
+	spook = new Character(100, 300, 'spooky');
+	spook.alpha = 0.001;
+	insertAfter(dad, spook);
 
 	// boy.playAnim('idle', true);
 
@@ -66,10 +71,10 @@ function create()
 	trees.shader = rainShader;
 }
 
-var dirs = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
+/*var dirs = ['LEFT', 'DOWN', 'UP', 'RIGHT'];
 
-function onNoteHit(note, isPlayer)
-{
+	function onNoteHit(note, isPlayer)
+	{
 	if (!isPlayer)
 		return;
 	var name = 'sing' + dirs[note.noteData % 4];
@@ -77,9 +82,8 @@ function onNoteHit(note, isPlayer)
 	{
 		boy.playAnim(name, true);
 		boy.holdTimer = 0;
-	}
-}
-
+	} //fuck this, it is //i gave up on writing that comment btw
+}*/
 function getColorVec(color)
 {
 	return [(color >> 16 & 0xFF) / 255, (color >> 8 & 0xFF) / 255, (color & 0xFF) / 255];
@@ -90,6 +94,12 @@ function update(elapsed, inCutscene)
 	time += elapsed;
 	if (rainShader != null)
 		rainShader.data.uTime.value = [time];
+
+	boy.playAnim(boyfriend.animation.curAnim.name);
+	boy.animation.curAnim.curFrame = boyfriend.animation.curAnim.curFrame;
+
+	spook.playAnim(dad.animation.curAnim.name);
+	spook.animation.curAnim.curFrame = dad.animation.curAnim.curFrame;
 }
 
 function scare(c)
@@ -109,19 +119,23 @@ function lightningStrikeShit(beat)
 	{
 		bg.alpha = 1;
 		boy.alpha = 1;
+		spook.alpha = 1;
 
 		new FlxTimer().start(0.06, function(_)
 		{
 			bg.alpha = 0;
 			boy.alpha = 0;
+			spook.alpha = 0;
 		});
 
 		new FlxTimer().start(0.12, function(_)
 		{
 			bg.alpha = 1;
 			boy.alpha = 1;
+			spook.alpha = 1;
 			FlxTween.tween(bg, {alpha: 0}, 1.5);
 			FlxTween.tween(boy, {alpha: 0}, 1.5);
+			FlxTween.tween(spook, {alpha: 0}, 1.5);
 		});
 	}
 

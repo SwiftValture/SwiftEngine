@@ -70,7 +70,7 @@ class ScriptHandler
 	{
 		try
 		{
-			var interp = new Interp();
+			var interp = new ScriptInterp();
 
 			for (key in variables.keys())
 				interp.variables.set(key, variables.get(key));

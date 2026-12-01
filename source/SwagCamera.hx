@@ -9,7 +9,7 @@ import flixel.math.FlxRect;
 import flixel.math.FlxMatrix;
 import openfl.filters.BitmapFilter;
 
-class SwagCamera extends FlxCamera
+class SwagCamera extends ShaderCamera
 {
 	var lerpElapsed:Float = 1 / 60;
 

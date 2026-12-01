@@ -112,7 +112,7 @@ class AnimationDebug extends FlxState
 
 		camGame = FlxG.camera;
 		camGame.bgColor = 0xFF14141C;
-		camHUD = new FlxCamera();
+		camHUD = new ShaderCamera();
 		camHUD.bgColor = FlxColor.TRANSPARENT;
 		FlxG.cameras.add(camHUD, false);
 

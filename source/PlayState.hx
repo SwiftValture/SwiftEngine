@@ -784,32 +784,44 @@ class PlayState extends MusicBeatState
 
 	function danceHeads(beat:Int):Void
 	{
-		var gfInterval:Int = (gf.danceInterval > 0) ? gf.danceInterval : gfSpeed;
-		if (beat % gfInterval == 0)
+		if (gf != null && gf.animation?.curAnim != null)
 		{
-			var anim = gf.animation.curAnim;
+			var gfInterval:Int = (gf.danceInterval > 0) ? gf.danceInterval : gfSpeed;
 
-			if ((anim.name != 'cheer' && anim.name != 'sad') || anim.finished)
+			if (beat % gfInterval == 0)
 			{
-				gf.dance();
+				var anim = gf.animation.curAnim;
+
+				if ((anim.name != 'cheer' && anim.name != 'sad') || anim.finished)
+					gf.dance();
 			}
 		}
 
-		var bfInterval:Int = (boyfriend.danceInterval > 0) ? boyfriend.danceInterval : 2;
-		if (beat % bfInterval == 0)
+		if (boyfriend != null && boyfriend.animation?.curAnim != null)
 		{
-			if (!boyfriend.animation.curAnim.name.startsWith("sing"))
-				boyfriend.dance();
+			var bfInterval:Int = (boyfriend.danceInterval > 0) ? boyfriend.danceInterval : 2;
+
+			if (beat % bfInterval == 0)
+			{
+				if (!boyfriend.animation.curAnim.name.startsWith("sing"))
+					boyfriend.dance();
+			}
 		}
 
-		var dadInterval:Int = (dad.danceInterval > 0) ? dad.danceInterval : 2;
-		if (beat % dadInterval == 0)
+		if (dad != null && dad.animation?.curAnim != null)
 		{
-			if (!dad.animation.curAnim.name.startsWith("sing"))
+			var dadInterval:Int = (dad.danceInterval > 0) ? dad.danceInterval : 2;
+
+			if (beat % dadInterval == 0)
+			{
+				if (!dad.animation.curAnim.name.startsWith("sing"))
+					dad.dance();
+			}
+			else if (dad.danceInterval <= 0 && dad.curCharacter == 'spooky' && !dad.animation.curAnim.name.startsWith("sing"))
+			{
 				dad.dance();
+			}
 		}
-		else if (dad.danceInterval <= 0 && dad.curCharacter == 'spooky' && !dad.animation.curAnim.name.startsWith("sing"))
-			dad.dance();
 	}
 
 	function startCountdown():Void
@@ -1759,6 +1771,7 @@ class PlayState extends MusicBeatState
 			var trailSpeed:Float = noteScrollSpeed / 0.45;
 			t.scrollSpeed = trailSpeed;
 			t.alpha = t.dropped ? 0.3 : 1.0;
+			t.antialiasing = !isPixelStage;
 			t.updateClipping(t.clipTime);
 			var fullyClipped:Bool = !t.visible;
 

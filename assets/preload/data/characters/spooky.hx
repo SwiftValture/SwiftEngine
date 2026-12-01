@@ -1,20 +1,13 @@
-
-
 var tex = null;
-
-tex = Paths.getSparrowAtlas('characters/spooky_kids_assets');
+tex = Paths.getSparrowAtlas('characters/spooky');
 char.frames = tex;
 char.quickAnimAdd('singUP', 'spooky UP NOTE');
 char.quickAnimAdd('singDOWN', 'spooky DOWN note');
 char.quickAnimAdd('singLEFT', 'note sing left');
 char.quickAnimAdd('singRIGHT', 'spooky sing right');
-char.animation.addByIndices('danceLeft', 'spooky dance idle', [0, 2, 6], "", 12, false);
-char.animation.addByIndices('danceRight', 'spooky dance idle', [8, 10, 12, 14], "", 12, false);
-
+char.animation.addByIndices('danceLeft', 'spooky dance idle', [0, 1, 2, 3, 4, 5, 6, 7], "", 24, false);
+char.animation.addByIndices('danceRight', 'spooky dance idle', [8, 9, 10, 11, 12, 13, 14, 15], "", 24, false);
 char.loadOffsetFile(char.curCharacter);
-
 char.playAnim('danceRight');
-
 char.holdTime = 6.1;
-
 char.danceSides = true;

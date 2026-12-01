@@ -170,7 +170,7 @@ class Stage
 		parser.allowJSON = true;
 		parser.allowMetadata = true;
 
-		interp = new Interp();
+		interp = new ScriptInterp();
 		exposeToScript();
 
 		try
@@ -201,6 +201,10 @@ class Stage
 		v.set('songName', songName);
 		v.set('camGame', camGame);
 		v.set('camHUD', camHUD);
+		v.set('Shader', CustomShader);
+		v.set('CustomShader', CustomShader);
+		v.set('FlxCamera', ShaderCamera);
+		v.set('SwagCamera', SwagCamera);
 		v.set('foregroundSprites', foregroundSprites);
 		v.set('daPixelZoom', PlayState.daPixelZoom);
 		v.set('VIDEOS_ALLOWED', #if (VIDEOS_ALLOWED && !html5) true #else false #end);
