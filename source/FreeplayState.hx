@@ -271,6 +271,7 @@ class FreeplayState extends MusicBeatState
 				}
 
 				selectedSomethin = true;
+				PlayState.seenCutscene = false;
 
 				FlxG.sound.play(Paths.sound('confirmMenu'));
 

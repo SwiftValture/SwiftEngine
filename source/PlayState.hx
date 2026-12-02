@@ -103,7 +103,9 @@ class PlayState extends MusicBeatState
 
 	private var iconP1:HealthIcon;
 	private var iconP2:HealthIcon;
-	private var camHUD:FlxCamera;
+
+	public var camHUD:FlxCamera;
+
 	private var camGame:FlxCamera;
 
 	public var skipCountdown:Bool = false;
@@ -141,6 +143,10 @@ class PlayState extends MusicBeatState
 
 	var songMisses:Int = 0;
 
+	var activeVideo:Dynamic = null;
+	var videoObjs:Array<openfl.display.DisplayObject> = [];
+	var pauseCam:FlxCamera = null;
+
 	var totalNotesHit:Float = 0;
 	var totalNotesPlayed:Int = 0;
 	var accuracy:Float = 0;
@@ -149,7 +155,8 @@ class PlayState extends MusicBeatState
 
 	public static var campaignScore:Int = 0;
 
-	var defaultCamZoom:Float = 1.05;
+	public var defaultCamZoom:Float = 1.05;
+
 	var cameraZoomTarget:{zoom:Float} = {zoom: 1.05};
 	var cameraBopZoom:Float = 0;
 	var lastCamZoom:Float = -1;
@@ -157,6 +164,10 @@ class PlayState extends MusicBeatState
 	public static var daPixelZoom:Float = 6;
 
 	var inCutscene:Bool = false;
+
+	var skipKind:String = null;
+	var skipAction:Void->Void = null;
+	var videoBefore:Array<openfl.display.DisplayObject> = [];
 
 	var camPos:FlxPoint;
 
@@ -293,14 +304,6 @@ class PlayState extends MusicBeatState
 
 		switch (SONG.player2)
 		{
-			case 'gf':
-				dad.setPosition(gf.x, gf.y);
-				gf.visible = false;
-				if (isStoryMode)
-				{
-					camPos.x += 600;
-					tweenCamIn();
-				}
 			case "spooky":
 				dad.y += 200;
 			case "monster":
@@ -462,7 +465,7 @@ class PlayState extends MusicBeatState
 		loadSongEvents();
 		startingSong = true;
 
-		if (isStoryMode && !seenCutscene && startOffset <= 0)
+		if (!seenCutscene && startOffset <= 0)
 		{
 			seenCutscene = true;
 
@@ -520,11 +523,143 @@ class PlayState extends MusicBeatState
 		scripts.call('postCreate');
 	}
 
+	function callIf(o:Dynamic, name:String):Void
+	{
+		if (o == null)
+			return;
+		var f:Dynamic = Reflect.field(o, name);
+		if (f != null && Reflect.isFunction(f))
+			Reflect.callMethod(o, f, []);
+	}
+
+	function fieldOf(o:Dynamic, name:String):Dynamic
+	{
+		return (o == null) ? null : Reflect.field(o, name);
+	}
+
+	function videoTargets():Array<Dynamic>
+	{
+		var out:Array<Dynamic> = [];
+		var v:Dynamic = activeVideo;
+		if (v == null)
+			return out;
+		out.push(v);
+		for (n in ['video', 'bitmap', 'netStream'])
+		{
+			var f:Dynamic = fieldOf(v, n);
+			if (f != null)
+				out.push(f);
+		}
+		for (o in videoObjs)
+			out.push(o);
+		return out;
+	}
+
+	function stageChildren():Array<openfl.display.DisplayObject>
+	{
+		var out:Array<openfl.display.DisplayObject> = [];
+		var parents:Array<openfl.display.DisplayObjectContainer> = [];
+		if (FlxG.game != null && FlxG.game.parent != null)
+			parents.push(FlxG.game.parent);
+		if (FlxG.stage != null)
+			parents.push(FlxG.stage);
+		for (c in parents)
+			for (i in 0...c.numChildren)
+				out.push(c.getChildAt(i));
+		return out;
+	}
+
+	function pauseVideoPS():Void
+	{
+		videoObjs = [for (o in stageChildren()) if (videoBefore.indexOf(o) == -1) o];
+		for (o in videoObjs)
+			o.visible = false;
+		for (t in videoTargets())
+			callIf(t, 'pause');
+	}
+
+	function resumeVideoPS():Void
+	{
+		for (o in videoObjs)
+			o.visible = true;
+		for (t in videoTargets())
+			callIf(t, 'resume');
+	}
+
+	function stopVideoPS():Void
+	{
+		for (t in videoTargets())
+		{
+			if (Reflect.hasField(t, 'volume'))
+				Reflect.setField(t, 'volume', 0);
+			callIf(t, 'stop');
+			callIf(t, 'dispose');
+		}
+
+		for (o in videoObjs)
+		{
+			o.visible = false;
+			if (o.parent != null)
+				o.parent.removeChild(o);
+		}
+		videoObjs = [];
+	}
+
+	public function getSkipLabel():String
+	{
+		return skipKind == null ? null : "Skip " + skipKind;
+	}
+
+	public function skipCurrent():Void
+	{
+		if (skipAction == null)
+			return;
+
+		var a = skipAction;
+		skipAction = null;
+		skipKind = null;
+		a();
+	}
+
+	function showDialogue(box:DialogueBox):Void
+	{
+		add(box);
+
+		var oldFinish = box.finishThing;
+		var finished:Bool = false;
+		var finish = function()
+		{
+			if (finished)
+				return;
+			finished = true;
+			skipKind = null;
+			skipAction = null;
+			oldFinish();
+		};
+
+		box.finishThing = finish;
+		skipKind = "Dialogue";
+		skipAction = function()
+		{
+			finish();
+			box.kill();
+			remove(box, true);
+			if (FlxG.sound.music != null)
+				FlxG.sound.music.stop();
+		};
+	}
+
 	function placeChar(c:Character, name:String):Void
 	{
 		if (stage.placeCharacter(c, name))
 			return;
 		add(c);
+	}
+
+	public function setDefaultCamZoom(value:Float):Void
+	{
+		defaultCamZoom = value;
+		cameraZoomTarget.zoom = value;
 	}
 
 	public static var windyCombo = false;
@@ -646,6 +781,15 @@ class PlayState extends MusicBeatState
 
 		scripts.set('PreferencesMenu', PreferencesMenu);
 		scripts.set('Main', Main);
+		scripts.set('setGfSpeed', function(value:Int)
+		{
+			gfSpeed = value;
+		});
+		scripts.set('vocals', vocals);
+		scripts.set('setCamZooming', function(value:Bool)
+		{
+			camZooming = value;
+		});
 
 		for (d in ModManager.dirs('data/globalScripts'))
 			scripts.load(d);
@@ -677,19 +821,42 @@ class PlayState extends MusicBeatState
 		blackShit.scrollFactor.set();
 		add(blackShit);
 
-		var vid:FlxVideo = new FlxVideo(path);
-		vid.finishCallback = function()
+		var finished:Bool = false;
+		var vid:FlxVideo = null;
+
+		var finish = function()
 		{
+			if (finished)
+				return;
+			finished = true;
+			activeVideo = null;
+			skipKind = null;
+			skipAction = null;
+			videoObjs = [];
+			videoBefore = [];
+
 			remove(blackShit);
 			FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, (Conductor.crochet / 1000) * 5, {ease: FlxEase.quadInOut});
 			startCountdown();
 			cameraMovement();
 		};
 
+		videoBefore = stageChildren();
+
+		vid = new FlxVideo(path);
+		vid.finishCallback = finish;
+		activeVideo = vid;
+
+		skipKind = "Cutscene";
+		skipAction = function()
+		{
+			stopVideoPS();
+			finish();
+		};
+
 		if (zoomIn)
 		{
 			FlxG.camera.zoom = defaultCamZoom * 1.2;
-
 			camFollow.x += 100;
 			camFollow.y += 100;
 		}
@@ -697,6 +864,8 @@ class PlayState extends MusicBeatState
 
 	function schoolIntro(?dialogueBox:DialogueBox):Void
 	{
+		var songName:String = SONG.song.toLowerCase();
+
 		var black:FlxSprite = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, FlxColor.BLACK);
 		black.scrollFactor.set();
 		add(black);
@@ -715,11 +884,11 @@ class PlayState extends MusicBeatState
 
 		camFollow.setPosition(camPos.x, camPos.y);
 
-		if (SONG.song.toLowerCase() == 'roses' || SONG.song.toLowerCase() == 'thorns')
+		if (songName == 'roses' || songName == 'thorns')
 		{
 			remove(black);
 
-			if (SONG.song.toLowerCase() == 'thorns')
+			if (songName == 'thorns')
 			{
 				add(red);
 				camHUD.visible = false;
@@ -728,56 +897,95 @@ class PlayState extends MusicBeatState
 				FlxG.sound.play(Paths.sound('ANGRY'));
 		}
 
-		new FlxTimer().start(0.3, function(tmr:FlxTimer)
+		var introDone:Bool = false;
+		var dieSound:FlxSound = null;
+		var timers:Array<FlxTimer> = [];
+
+		var finishIntro:Bool->Void = function(skipped:Bool)
+		{
+			if (introDone)
+				return;
+			introDone = true;
+			skipKind = null;
+			skipAction = null;
+
+			if (skipped)
+			{
+				for (t in timers)
+					t.cancel();
+				if (dieSound != null)
+					dieSound.stop();
+				FlxG.camera.stopFX();
+			}
+
+			remove(black);
+			remove(red);
+			remove(senpaiEvil);
+			camHUD.visible = true;
+
+			if (dialogueBox != null)
+			{
+				inCutscene = true;
+				showDialogue(dialogueBox);
+			}
+			else
+				startCountdown();
+		};
+
+		inCutscene = true;
+		skipKind = "Cutscene";
+		skipAction = function() finishIntro(true);
+
+		timers.push(new FlxTimer().start(0.3, function(tmr:FlxTimer)
 		{
 			black.alpha -= 0.15;
 
 			if (black.alpha > 0)
-				tmr.reset(0.3);
-			else
 			{
-				if (dialogueBox != null)
-				{
-					inCutscene = true;
-
-					if (SONG.song.toLowerCase() == 'thorns')
-					{
-						add(senpaiEvil);
-						senpaiEvil.alpha = 0;
-						new FlxTimer().start(0.3, function(swagTimer:FlxTimer)
-						{
-							senpaiEvil.alpha += 0.15;
-							if (senpaiEvil.alpha < 1)
-								swagTimer.reset();
-							else
-							{
-								senpaiEvil.animation.play('idle');
-								FlxG.sound.play(Paths.sound('Senpai_Dies'), 1, false, null, true, function()
-								{
-									remove(senpaiEvil);
-									remove(red);
-									FlxG.camera.fade(FlxColor.WHITE, 0.01, true, function()
-									{
-										add(dialogueBox);
-										camHUD.visible = true;
-									}, true);
-								});
-								new FlxTimer().start(3.2, function(deadTime:FlxTimer)
-								{
-									FlxG.camera.fade(FlxColor.WHITE, 1.6, false);
-								});
-							}
-						});
-					}
-					else
-						add(dialogueBox);
-				}
-				else
-					startCountdown();
-
-				remove(black);
+				tmr.reset(0.3);
+				return;
 			}
-		});
+
+			remove(black);
+
+			if (songName == 'thorns')
+			{
+				add(senpaiEvil);
+				senpaiEvil.alpha = 0;
+
+				timers.push(new FlxTimer().start(0.3, function(swagTimer:FlxTimer)
+				{
+					senpaiEvil.alpha += 0.15;
+
+					if (senpaiEvil.alpha < 1)
+					{
+						swagTimer.reset();
+						return;
+					}
+
+					senpaiEvil.animation.play('idle');
+					dieSound = FlxG.sound.play(Paths.sound('Senpai_Dies'), 1, false, null, true, function()
+					{
+						if (introDone)
+							return;
+						remove(senpaiEvil);
+						remove(red);
+						FlxG.camera.fade(FlxColor.WHITE, 0.01, true, function()
+						{
+							finishIntro(false);
+						}, true);
+					});
+
+					timers.push(new FlxTimer().start(3.2, function(deadTime:FlxTimer)
+					{
+						if (!introDone)
+							FlxG.camera.fade(FlxColor.WHITE, 1.6, false);
+					}));
+				}));
+			}
+			else
+				finishIntro(false);
+		}));
 	}
 
 	var startTimer:FlxTimer = new FlxTimer();
@@ -935,8 +1143,6 @@ class PlayState extends MusicBeatState
 			playerVocals.play();
 
 		startLerpHealth = true;
-
-		resyncVocals();
 
 		stage.onSongStart(SONG.song);
 		scripts.call('onSongStart');
@@ -1171,12 +1377,8 @@ class PlayState extends MusicBeatState
 		return FlxSort.byValues(order, Obj1.strumTime, Obj2.strumTime);
 	}
 
-	function tweenCamIn():Void
-	{
-		FlxTween.tween(FlxG.camera, {zoom: 1.3}, (Conductor.stepCrochet * 4 / 1000), {ease: FlxEase.elasticInOut});
-	}
-
 	var frozenTweens:Array<FlxTween> = [];
+	var frozenTimers:Array<FlxTimer> = [];
 
 	function freezeTweens():Void
 	{
@@ -1189,6 +1391,19 @@ class PlayState extends MusicBeatState
 				frozenTweens.push(t);
 			}
 		});
+
+		frozenTimers = [];
+		if (skipKind != null)
+		{
+			FlxTimer.globalManager.forEach(function(t:FlxTimer)
+			{
+				if (t.active)
+				{
+					t.active = false;
+					frozenTimers.push(t);
+				}
+			});
+		}
 	}
 
 	function unfreezeTweens():Void
@@ -1196,10 +1411,17 @@ class PlayState extends MusicBeatState
 		for (t in frozenTweens)
 			t.active = true;
 		frozenTweens = [];
+
+		for (t in frozenTimers)
+			t.active = true;
+		frozenTimers = [];
 	}
 
 	override function openSubState(SubState:FlxSubState)
 	{
+		if (activeVideo != null)
+			pauseVideoPS();
+
 		if (paused)
 		{
 			if (FlxG.sound.music != null)
@@ -1223,14 +1445,23 @@ class PlayState extends MusicBeatState
 
 	override function closeSubState()
 	{
+		if (activeVideo != null)
+			resumeVideoPS();
+
 		refreshPrefs();
 
 		if (paused)
 		{
-			unfreezeTweens();
+			if (FlxG.sound.music != null)
+			{
+				FlxG.sound.music.resume();
+				if (vocals != null)
+					vocals.resume();
+				if (playerVocals != null)
+					playerVocals.resume();
+			}
 
-			if (FlxG.sound.music != null && !startingSong)
-				resyncVocals();
+			unfreezeTweens();
 
 			if (!startTimer.finished)
 				startTimer.active = true;
@@ -1238,6 +1469,12 @@ class PlayState extends MusicBeatState
 		}
 
 		setFollowRate(camFollowLerp);
+
+		if (pauseCam != null)
+		{
+			FlxG.cameras.remove(pauseCam);
+			pauseCam = null;
+		}
 
 		super.closeSubState();
 
@@ -1253,27 +1490,6 @@ class PlayState extends MusicBeatState
 		offsetSing = PreferencesMenu.getPref('camMovementStrength');
 	}
 
-	function resyncVocals():Void
-	{
-		if (_exiting)
-			return;
-
-		vocals.pause();
-		playerVocals.pause();
-		FlxG.sound.music.play();
-		Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
-		Conductor.resetDelta();
-
-		if (vocalsFinished)
-			return;
-
-		vocals.time = Conductor.songPosition;
-		vocals.play();
-
-		playerVocals.time = Conductor.songPosition;
-		playerVocals.play();
-	}
-
 	private var paused:Bool = false;
 	var startedCountdown:Bool = false;
 	var canPause:Bool = true;
@@ -1284,7 +1500,8 @@ class PlayState extends MusicBeatState
 
 	override public function update(elapsed:Float)
 	{
-		Conductor.update(elapsed);
+		if (!startingSong)
+			Conductor.update(elapsed);
 
 		if (startingSong)
 		{
@@ -1389,7 +1606,9 @@ class PlayState extends MusicBeatState
 				+ "%" + " -" + " (" + getRatingFC() + ")" + ' | ' + formatTime(remainingSec * 1000);
 		}
 
-		if (controls.PAUSE && startedCountdown && canPause)
+		var pauseInCutscene:Bool = inCutscene && skipKind != null && (skipKind == "Cutscene" || FlxG.keys.justPressed.ESCAPE);
+
+		if (controls.PAUSE && (startedCountdown || pauseInCutscene) && canPause)
 		{
 			persistentUpdate = false;
 			persistentDraw = true;
@@ -1409,7 +1628,16 @@ class PlayState extends MusicBeatState
 				var pauseSubState = new PauseSubState(boyfriendPos.x, boyfriendPos.y, this);
 				setFollowRate(0);
 				openSubState(pauseSubState);
-				pauseSubState.camera = camHUD;
+				if (skipKind != null)
+				{
+					pauseCam = new FlxCamera();
+					pauseCam.bgColor.alpha = 0;
+					FlxG.cameras.add(pauseCam, false);
+					pauseSubState.camera = pauseCam;
+				}
+				else
+					pauseSubState.camera = camHUD;
+
 				boyfriendPos.put();
 			}
 		}
@@ -1476,31 +1704,6 @@ class PlayState extends MusicBeatState
 		FlxG.watch.addQuick("health", health);
 		FlxG.watch.addQuick("songPosition", Conductor.songPosition / 1000);
 		#end
-
-		if (curSong == 'Fresh')
-		{
-			switch (curBeat)
-			{
-				case 16:
-					camZooming = true;
-					gfSpeed = 2;
-				case 48:
-					gfSpeed = 1;
-				case 80:
-					gfSpeed = 2;
-				case 112:
-					gfSpeed = 1;
-			}
-		}
-
-		if (curSong == 'Bopeebo')
-		{
-			switch (curBeat)
-			{
-				case 128, 129, 130:
-					vocals.volume = 0;
-			}
-		}
 
 		if (!inCutscene && !_exiting)
 		{
@@ -2066,7 +2269,8 @@ class PlayState extends MusicBeatState
 		};
 	}
 
-	var cameraRightSide:Bool = false;
+	public var cameraRightSide:Bool = false;
+
 	var camEvents:Array<Song.CamEvent> = [];
 	var camEventIdx:Int = -1;
 	var camTarget:Int = 0;
@@ -2170,6 +2374,8 @@ class PlayState extends MusicBeatState
 		var p:FlxPoint = getCamPoint(isDad ? 0 : 1, camPointTmp);
 		if (p != null)
 			camFollow.setPosition(p.x, p.y);
+
+		scripts.call('onCameraMove');
 	}
 
 	function camEventTweens(ev:Song.CamEvent):Bool
@@ -2559,6 +2765,8 @@ class PlayState extends MusicBeatState
 	{
 		strums.confirmOpponent(note.noteData);
 
+		camZooming = true;
+
 		if (!note.isSustainNote && note.trail != null)
 			note.trail.hit = true;
 
@@ -2570,9 +2778,6 @@ class PlayState extends MusicBeatState
 		}
 
 		stage.rainTimeScale += 0.7;
-
-		if (SONG.song != 'Tutorial')
-			camZooming = true;
 
 		var altAnim:String = "";
 
@@ -2623,18 +2828,6 @@ class PlayState extends MusicBeatState
 				camHUD.zoom += camHUDZoomAmount;
 			}
 		}
-
-		var syncPos:Float = Conductor.songPosition - Conductor.offset;
-
-		if (Math.abs(FlxG.sound.music.time - syncPos) > 20 || (SONG.needsVoices && Math.abs(vocals.time - syncPos) > 20))
-		{
-			resyncVocals();
-		}
-
-		if (curStep == 5)
-		{
-			resyncVocals();
-		}
 	}
 
 	override function beatHit()
@@ -2650,12 +2843,6 @@ class PlayState extends MusicBeatState
 
 		if (camZoomPref)
 		{
-			if (curSong.toLowerCase() == 'milf' && curBeat >= 168 && curBeat < 200 && camZooming && FlxG.camera.zoom < 1.35)
-			{
-				cameraBopZoom += 0.015;
-				camHUD.zoom += 0.03;
-			}
-
 			if (camZooming && FlxG.camera.zoom < 1.35 && camZoomMode == "beat" && curBeat % camZoomInterval == 0)
 			{
 				cameraBopZoom += camZoomAmount;
@@ -2671,20 +2858,6 @@ class PlayState extends MusicBeatState
 		iconP1.updateHitbox();
 
 		danceHeads(curBeat);
-
-		if (curBeat % 2 == 0)
-			extrasDance();
-
-		if (curBeat % 8 == 7 && curSong == 'Bopeebo')
-		{
-			boyfriend.playAnim('hey', true);
-		}
-
-		if (curBeat % 16 == 15 && SONG.song == 'Tutorial' && dad.curCharacter == 'gf' && curBeat > 16 && curBeat < 48)
-		{
-			boyfriend.playAnim('hey', true);
-			dad.playAnim('cheer', true);
-		}
 
 		stage.beatHit(curBeat);
 	}

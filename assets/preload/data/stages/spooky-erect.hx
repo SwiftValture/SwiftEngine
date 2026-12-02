@@ -13,6 +13,7 @@ var time = 0.0;
 function create()
 {
 	stage.defaultCamZoom = 1;
+	stage.gfVersion = 'gf-dark';
 
 	for (i in 1...thunderSFXamount + 1)
 		FlxG.sound.cache(Paths.sound('thunder_' + i));
@@ -60,7 +61,10 @@ function create()
 	spook.alpha = 0.001;
 	insertAfter(dad, spook);
 
-	// boy.playAnim('idle', true);
+	girl = new Character(400, 130, 'gf');
+	girl.alpha = 0.001;
+	girl.scrollFactor.set(0.95, 0.95);
+	insertAfter(gf, girl);
 
 	rainShader = new RainShader();
 	rainShader.data.uCameraBounds.value = [0, 0, FlxG.width, FlxG.height];
@@ -89,17 +93,30 @@ function getColorVec(color)
 	return [(color >> 16 & 0xFF) / 255, (color >> 8 & 0xFF) / 255, (color & 0xFF) / 255];
 }
 
+function syncAnimation(source, target)
+{
+	var sourceAnim = source.animation.curAnim;
+	if (sourceAnim == null)
+		return;
+
+	var targetAnim = target.animation.curAnim;
+
+	if (targetAnim == null || targetAnim.name != sourceAnim.name)
+		target.playAnim(sourceAnim.name, true);
+
+	target.animation.curAnim.curFrame = sourceAnim.curFrame;
+	target.animation.curAnim.paused = source.animation.curAnim.paused;
+}
+
 function update(elapsed, inCutscene)
 {
 	time += elapsed;
 	if (rainShader != null)
 		rainShader.data.uTime.value = [time];
 
-	boy.playAnim(boyfriend.animation.curAnim.name);
-	boy.animation.curAnim.curFrame = boyfriend.animation.curAnim.curFrame;
-
-	spook.playAnim(dad.animation.curAnim.name);
-	spook.animation.curAnim.curFrame = dad.animation.curAnim.curFrame;
+	syncAnimation(boyfriend, boy);
+	syncAnimation(dad, spook);
+	syncAnimation(gf, girl);
 }
 
 function scare(c)
@@ -118,24 +135,32 @@ function lightningStrikeShit(beat)
 	for (bg in [bgLight, stairsLight])
 	{
 		bg.alpha = 1;
-		boy.alpha = 1;
-		spook.alpha = 1;
 
 		new FlxTimer().start(0.06, function(_)
 		{
 			bg.alpha = 0;
-			boy.alpha = 0;
-			spook.alpha = 0;
 		});
 
 		new FlxTimer().start(0.12, function(_)
 		{
 			bg.alpha = 1;
-			boy.alpha = 1;
-			spook.alpha = 1;
 			FlxTween.tween(bg, {alpha: 0}, 1.5);
-			FlxTween.tween(boy, {alpha: 0}, 1.5);
-			FlxTween.tween(spook, {alpha: 0}, 1.5);
+		});
+	}
+
+	for (c in [boy, spook, girl])
+	{
+		c.alpha = 1;
+
+		new FlxTimer().start(0.06, function(_)
+		{
+			c.alpha = 0;
+		});
+
+		new FlxTimer().start(0.12, function(_)
+		{
+			c.alpha = 1;
+			FlxTween.tween(c, {alpha: 0}, 1.5);
 		});
 	}
 

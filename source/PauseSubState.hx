@@ -14,7 +14,7 @@ class PauseSubState extends MusicBeatSubstate
 {
 	var grpMenuShit:FlxTypedGroup<Alphabet>;
 
-	var pauseOG:Array<String> = ['Resume', 'Restart Song', 'Options', 'Exit to menu'];
+	var pauseOG:Array<String> = [];
 	var difficultyChoices:Array<String> = ['EASY', 'NORMAL', 'HARD', 'BACK'];
 
 	var menuItems:Array<String> = [];
@@ -32,6 +32,7 @@ class PauseSubState extends MusicBeatSubstate
 
 		this.playState = playState;
 
+		pauseOG = buildMainMenu();
 		menuItems = pauseOG;
 
 		pauseMusic = new FlxSound().loadEmbedded(Paths.music('breakfast'), true, true);
@@ -91,8 +92,21 @@ class PauseSubState extends MusicBeatSubstate
 		add(grpMenuShit);
 
 		regenMenu();
+	}
 
-		// cameras = [FlxG.cameras.list[FlxG.cameras.list.length - 1]];
+	function buildMainMenu():Array<String>
+	{
+		var items:Array<String> = ['Resume'];
+		var skip:String = playState.getSkipLabel();
+
+		if (skip != null)
+			items.push(skip);
+		else
+			items.push('Restart Song');
+
+		items.push('Options');
+		items.push('Exit to menu');
+		return items;
 	}
 
 	private function regenMenu():Void
@@ -140,6 +154,9 @@ class PauseSubState extends MusicBeatSubstate
 
 			switch (daSelected)
 			{
+				case "Skip Cutscene" | "Skip Dialogue":
+					close();
+					playState.skipCurrent();
 				case "Resume":
 					playState.resumeTrainSound();
 					close();

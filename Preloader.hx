@@ -57,23 +57,26 @@ class Preloader extends FlxBasePreloader
 		var elapsed:Float = (currentTime - lastTime) / 1000;
 		lastTime = currentTime;
 
-		var delta:Float = elapsed * 60;
+		var ratio:Float = 1 - Math.pow(1 - 0.04, elapsed * 60);
 
 		if (Percent < 69)
 		{
-			logo.scaleX += (Percent / 1920) * delta;
-			logo.scaleY += (Percent / 1920) * delta;
+			logo.scaleX += (Percent / 1920) * elapsed * 60;
+			logo.scaleY += (Percent / 1920) * elapsed * 60;
 
-			logo.x -= (Percent * 0.6) * delta;
-			logo.y -= (Percent / 2) * delta;
+			logo.x -= (Percent * 0.6) * elapsed * 60;
+			logo.y -= (Percent / 2) * elapsed * 60;
 		}
 		else
 		{
-			logo.scaleX = this._width / 1280;
-			logo.scaleY = this._width / 1280;
+			logo.scaleX += (this._width / 1280 - logo.scaleX) * ratio;
+			logo.scaleY += (this._width / 1280 - logo.scaleY) * ratio;
 
-			logo.x = (this._width / 2) - (logo.width / 2);
-			logo.y = (this._height / 2) - (logo.height / 2);
+			var targetX = (this._width / 2) - (logo.width / 2);
+			var targetY = (this._height / 2) - (logo.height / 2);
+
+			logo.x += (targetX - logo.x) * ratio;
+			logo.y += (targetY - logo.y) * ratio;
 		}
 
 		super.update(Percent);

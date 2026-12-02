@@ -7,29 +7,54 @@ import openfl.events.NetStatusEvent;
 import openfl.media.Video;
 import openfl.net.NetConnection;
 import openfl.net.NetStream;
-
 #if cpp
 import hxcodec.VideoHandler;
-class FlxVideo extends FlxBasic{
+
+class FlxVideo extends FlxBasic
+{
 	var video:VideoHandler;
+
 	public var finishCallback(get, set):Void->Void;
+
 	public function new(vidSrc:String)
 	{
 		super();
+		trace("lokale FlxVideo benutzt");
 		video = new VideoHandler();
 		video.canSkip = false;
 
-		//video.finishCallback = finishCallback;
+		// video.finishCallback = finishCallback;
 		video.playVideo(Paths.file(vidSrc));
 	}
 
-	public function set_finishCallback(value:Void->Void):Void->Void{
+	public function set_finishCallback(value:Void->Void):Void->Void
+	{
 		video.finishCallback = value;
 		return value;
 	}
 
-	public function get_finishCallback():Void->Void{
+	public function get_finishCallback():Void->Void
+	{
 		return video.finishCallback;
+	}
+
+	public function pauseVideo():Void
+	{
+		trace("pauseVideo called");
+		video.pause();
+		video.visible = false;
+	}
+
+	public function resumeVideo():Void
+	{
+		video.visible = true;
+		video.resume();
+	}
+
+	public function stopVideo():Void
+	{
+		video.visible = false;
+		video.stop();
 	}
 }
 #else
@@ -46,6 +71,8 @@ class FlxVideo extends FlxBasic
 	public function new(vidSrc:String)
 	{
 		super();
+
+		trace("lokale FlxVideo benutzt");
 
 		video = new Video();
 		video.x = 0;
@@ -69,6 +96,24 @@ class FlxVideo extends FlxBasic
 
 		if (finishCallback != null)
 			finishCallback();
+	}
+
+	public function pauseVideo():Void
+	{
+		netStream.pause();
+		video.visible = false;
+	}
+
+	public function resumeVideo():Void
+	{
+		video.visible = true;
+		netStream.resume();
+	}
+
+	public function stopVideo():Void
+	{
+		netStream.dispose();
+		FlxG.removeChild(video);
 	}
 
 	public function client_onMetaData(metaData:Dynamic)

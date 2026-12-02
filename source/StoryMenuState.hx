@@ -11,6 +11,7 @@ import flixel.text.FlxText;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxColor;
 import flixel.util.FlxTimer;
+import flixel.FlxBasic;
 
 using StringTools;
 
@@ -32,9 +33,9 @@ class StoryMenuState extends MusicBeatState
 
 	var weekDiffs:Array<Array<String>> = [
 		['easy', 'normal', 'hard'], // Tutorial
-		['easy', 'normal', 'hard', 'erect'], // Week 1
+		['easy', 'normal', 'hard', 'erect', 'nightmare'], // Week 1
 		['easy', 'normal', 'hard'], // Week 2
-		['easy', 'normal', 'hard'], // Week 3
+		['easy', 'normal', 'hard', 'erect', 'nightmare'], // Week 3
 		['easy', 'normal', 'hard'], // Week 4
 		['easy', 'normal', 'hard'], // Week 5
 		['easy', 'normal', 'hard'], // Week 6
@@ -218,6 +219,27 @@ class StoryMenuState extends MusicBeatState
 
 		updateText();
 
+		grpWeekText.forEach(function(item:MenuItem)
+		{
+			item.antialiasing = true;
+		});
+
+		grpWeekCharacters.forEach(function(char:MenuCharacter)
+		{
+			char.antialiasing = true;
+		});
+
+		grpLocks.forEach(function(lock:FlxSprite)
+		{
+			lock.antialiasing = true;
+		});
+
+		difficultySelectors.forEach(function(spr:FlxBasic)
+		{
+			if (Std.isOfType(spr, FlxSprite))
+				cast(spr, FlxSprite).antialiasing = true;
+		});
+
 		super.create();
 
 		if (ResultsState.fadeInNextState)
@@ -244,6 +266,7 @@ class StoryMenuState extends MusicBeatState
 		grpLocks.forEach(function(lock:FlxSprite)
 		{
 			lock.y = grpWeekText.members[lock.ID].y;
+			lock.antialiasing = true;
 		});
 
 		if (!movedBack)

@@ -18,8 +18,6 @@ class TankmenBG extends FlxSprite
 	{
 		super(x, y);
 
-		// makeGraphic(200, 200);
-
 		frames = Paths.getSparrowAtlas('tankmanKilled1');
 		antialiasing = true;
 		animation.addByPrefix('run', 'tankman running', 24, true);
@@ -41,18 +39,20 @@ class TankmenBG extends FlxSprite
 		endingOffset = FlxG.random.float(50, 200);
 		tankSpeed = FlxG.random.float(0.6, 1);
 
-		if (goingRight)
-			flipX = true;
+		flipX = goingRight;
+		offset.set(0, 0);
+
+		animation.play('run', true);
+		animation.curAnim.curFrame = FlxG.random.int(0, animation.curAnim.numFrames - 1);
 	}
 
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
 
-		if (x >= FlxG.width * 1.2 || x <= FlxG.width * -0.5)
-			visible = false;
-		else
-			visible = true;
+		var time:Float = Conductor.getTimeWithDelta();
+
+		visible = !(x >= FlxG.width * 1.2 || x <= FlxG.width * -0.5);
 
 		if (animation.curAnim.name == 'run')
 		{
@@ -61,19 +61,17 @@ class TankmenBG extends FlxSprite
 			if (goingRight)
 			{
 				endDirection = (FlxG.width * 0.02) - endingOffset;
-
-				x = (endDirection + (Conductor.songPosition - strumTime) * tankSpeed);
+				x = endDirection + (time - strumTime) * tankSpeed;
 			}
 			else
 			{
-				x = (endDirection - (Conductor.songPosition - strumTime) * tankSpeed);
+				x = endDirection - (time - strumTime) * tankSpeed;
 			}
 		}
 
-		if (Conductor.songPosition > strumTime)
+		if (time > strumTime && animation.curAnim.name != 'shot')
 		{
-			// kill();
-			animation.play('shot');
+			animation.play('shot', true);
 
 			if (goingRight)
 			{
@@ -82,9 +80,7 @@ class TankmenBG extends FlxSprite
 			}
 		}
 
-		if (animation.curAnim.name == 'shot' && animation.curAnim.curFrame >= animation.curAnim.frames.length - 1)
-		{
+		if (animation.curAnim.name == 'shot' && animation.curAnim.finished)
 			kill();
-		}
 	}
 }
