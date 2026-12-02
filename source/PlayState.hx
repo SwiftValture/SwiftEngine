@@ -284,50 +284,18 @@ class PlayState extends MusicBeatState
 
 		var gfVersion:String = stage.gfVersion;
 
-		if (SONG.song.toLowerCase() == 'stress')
-			gfVersion = 'pico-speaker';
-
 		gf = new Character(400, 130, gfVersion);
 		gf.scrollFactor.set(0.95, 0.95);
 
 		switch (gfVersion)
 		{
 			case 'pico-speaker':
-				gf.x -= 50;
-				gf.y -= 200;
 				stage.setupPicoSpeakerTankmen();
 		}
 
 		dad = new Character(100, 100, SONG.player2);
 
 		camPos = new FlxPoint(dad.getGraphicMidpoint().x, dad.getGraphicMidpoint().y);
-
-		switch (SONG.player2)
-		{
-			case "spooky":
-				dad.y += 200;
-			case "monster":
-				dad.y += 100;
-			case 'monster-christmas':
-				dad.y += 130;
-			case 'dad':
-				camPos.x += 400;
-			case 'pico':
-				camPos.x += 600;
-				dad.y += 300;
-			case 'parents-christmas':
-				dad.x -= 500;
-			case 'senpai' | 'senpai-angry':
-				dad.x += 150;
-				dad.y += 360;
-				camPos.set(dad.getGraphicMidpoint().x + 300, dad.getGraphicMidpoint().y);
-			case 'spirit':
-				dad.x -= 150;
-				dad.y += 100;
-				camPos.set(dad.getGraphicMidpoint().x + 300, dad.getGraphicMidpoint().y);
-			case 'tankman':
-				dad.y += 180;
-		}
 
 		boyfriend = new Boyfriend(770, 450, SONG.player1);
 
@@ -1144,6 +1112,8 @@ class PlayState extends MusicBeatState
 
 		startLerpHealth = true;
 
+		resyncVocals();
+
 		stage.onSongStart(SONG.song);
 		scripts.call('onSongStart');
 	}
@@ -1461,6 +1431,9 @@ class PlayState extends MusicBeatState
 					playerVocals.resume();
 			}
 
+			if (FlxG.sound.music != null && !startingSong)
+				resyncVocals();
+
 			unfreezeTweens();
 
 			if (!startTimer.finished)
@@ -1480,6 +1453,27 @@ class PlayState extends MusicBeatState
 
 		scripts.call('onCloseSubState');
 		stage.onCloseSubState();
+	}
+
+	function resyncVocals():Void
+	{
+		if (_exiting)
+			return;
+
+		vocals.pause();
+		playerVocals.pause();
+		FlxG.sound.music.play();
+		Conductor.songPosition = FlxG.sound.music.time + Conductor.offset;
+		Conductor.resetDelta();
+
+		if (vocalsFinished)
+			return;
+
+		vocals.time = Conductor.songPosition;
+		vocals.play();
+
+		playerVocals.time = Conductor.songPosition;
+		playerVocals.play();
 	}
 
 	function refreshPrefs():Void
@@ -1824,8 +1818,6 @@ class PlayState extends MusicBeatState
 
 			if (daNote.isSustainNote)
 				daNote.x += 36;
-			else if (isPixelStage)
-				daNote.x += 9;
 
 			noteStrumY = strum.y;
 		}
@@ -2827,6 +2819,13 @@ class PlayState extends MusicBeatState
 				cameraBopZoom += camZoomAmount;
 				camHUD.zoom += camHUDZoomAmount;
 			}
+		}
+
+		var syncPos:Float = Conductor.songPosition - Conductor.offset;
+
+		if (Math.abs(FlxG.sound.music.time - syncPos) > 20 || (SONG.needsVoices && Math.abs(vocals.time - syncPos) > 20))
+		{
+			resyncVocals();
 		}
 	}
 

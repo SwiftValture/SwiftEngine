@@ -1,21 +1,12 @@
-
-
-
 char.frames = Paths.getSparrowAtlas('characters/picoSpeaker');
-
 char.quickAnimAdd('shoot1', "Pico shoot 1");
 char.quickAnimAdd('shoot2', "Pico shoot 2");
 char.quickAnimAdd('shoot3', "Pico shoot 3");
 char.quickAnimAdd('shoot4', "Pico shoot 4");
-
-
 char.loadOffsetFile(char.curCharacter);
 char.playAnim('shoot1');
-
 char.loadMappedAnims();
-
 char.noDance = true;
-
 function onUpdate(elapsed)
 {
 	if (char.animationNotes.length > 0)
@@ -39,3 +30,5 @@ function onUpdate(elapsed)
 		char.playAnim(char.animation.curAnim.name, false, false, char.animation.curAnim.numFrames - 3);
 	}
 }
+char.x -= 50;
+char.y -= 200;

@@ -53,6 +53,8 @@ function positionCharacters(dad, gf, boyfriend, gfName)
 
 	resetFastCar();
 	add(fastCar);
+
+	cameraOffsetbfX = 25;
 }
 
 function beatHit(curBeat)

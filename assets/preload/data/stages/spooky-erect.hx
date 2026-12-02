@@ -57,7 +57,7 @@ function create()
 	boy.alpha = 0.001;
 	insertAfter(boyfriend, boy);
 
-	spook = new Character(100, 300, 'spooky');
+	spook = new Character(100, 100, 'spooky');
 	spook.alpha = 0.001;
 	insertAfter(dad, spook);
 

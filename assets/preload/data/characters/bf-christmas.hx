@@ -1,7 +1,4 @@
-
-
 var tex = null;
-
 tex = Paths.getSparrowAtlas('characters/bfChristmas');
 char.frames = tex;
 char.quickAnimAdd('idle', 'BF idle dance');
@@ -14,9 +11,7 @@ char.quickAnimAdd('singLEFTmiss', 'BF NOTE LEFT MISS');
 char.quickAnimAdd('singRIGHTmiss', 'BF NOTE RIGHT MISS');
 char.quickAnimAdd('singDOWNmiss', 'BF NOTE DOWN MISS');
 char.quickAnimAdd('hey', 'BF HEY');
-
 char.loadOffsetFile(char.curCharacter);
-
 char.playAnim('idle');
-
 char.flipX = true;
+char.y = 450;

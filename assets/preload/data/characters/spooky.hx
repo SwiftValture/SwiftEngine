@@ -11,3 +11,4 @@ char.loadOffsetFile(char.curCharacter);
 char.playAnim('danceRight');
 char.holdTime = 6.1;
 char.danceSides = true;
+char.y += 200;

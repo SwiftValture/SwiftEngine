@@ -6,7 +6,15 @@ var tankX = 400;
 
 function create()
 {
-	stage.gfVersion = 'gf-tankmen';
+	if (songName == 'stress')
+	{
+		stage.gfVersion = 'pico-speaker';
+	}
+	else
+	{
+		stage.gfVersion = 'gf-tankmen';
+	}
+
 	stage.defaultCamZoom = 0.90;
 
 	var bg = new BGSprite('tankSky', -400, -400, 0, 0);
