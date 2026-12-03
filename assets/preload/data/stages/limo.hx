@@ -54,7 +54,8 @@ function positionCharacters(dad, gf, boyfriend, gfName)
 	resetFastCar();
 	add(fastCar);
 
-	cameraOffsetbfX = 25;
+	stage.cameraOffsetbfX = 25;
+	stage.cameraOffsetDadY = 100;
 }
 
 function beatHit(curBeat)

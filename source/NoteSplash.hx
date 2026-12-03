@@ -11,7 +11,7 @@ class NoteSplash extends FlxSprite
 		super(x, y);
 
 		var pixel:Bool = StringTools.startsWith(PlayState.curStage, "school");
-		frames = Paths.getSparrowAtlas(pixel ? 'splashPixel' : 'noteSplashes');
+		frames = Paths.getSparrowAtlas(pixel ? 'game/notesplashes/splashPixel' : 'game/notesplashes/noteSplashes');
 
 		animation.addByPrefix('note1-0', 'note impact 1  blue', 24, false);
 		animation.addByPrefix('note2-0', 'note impact 1 green', 24, false);

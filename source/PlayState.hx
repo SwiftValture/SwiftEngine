@@ -375,7 +375,7 @@ class PlayState extends MusicBeatState
 
 		FlxG.fixedTimestep = false;
 
-		healthBarBG = new FlxSprite(0, FlxG.height * 0.9).loadGraphic(Paths.image('healthBar'));
+		healthBarBG = new FlxSprite(0, FlxG.height * 0.9).loadGraphic(Paths.image('game/hud/healthBar'));
 		healthBarBG.screenCenter(X);
 		healthBarBG.scrollFactor.set();
 		add(healthBarBG);
@@ -1039,7 +1039,7 @@ class PlayState extends MusicBeatState
 			if (generatedMusic)
 				notes.sort(sortNotes, FlxSort.DESCENDING);
 
-			var introSprPaths:Array<String> = ["ready", "set", "go"];
+			var introSprPaths:Array<String> = ["game/hud/intro/ready", "game/hud/intro/set", "game/hud/intro/go"];
 			var altSuffix:String = "";
 
 			if (curStage.startsWith("school"))
@@ -2827,6 +2827,9 @@ class PlayState extends MusicBeatState
 		{
 			resyncVocals();
 		}
+
+		if (curStep == 5)
+			resyncVocals();
 	}
 
 	override function beatHit()

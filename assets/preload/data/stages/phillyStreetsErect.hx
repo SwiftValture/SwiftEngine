@@ -31,26 +31,26 @@ function create()
 {
 	stage.defaultCamZoom = 0.77;
 
-	scrollingSky = new FlxTiledSprite(Paths.image('phillyStreets/erect/phillySkybox'), 2922, 718, true, false);
+	scrollingSky = new FlxTiledSprite(Paths.image('stages/phillyStreets/erect/phillySkybox'), 2922, 718, true, false);
 	scrollingSky.setPosition(-650, -375);
 	scrollingSky.scrollFactor.set(0.1, 0.1);
 	scrollingSky.scale.set(0.65, 0.65);
 	add(scrollingSky);
 
 	phillySkyline = new FlxSprite(-545, -273);
-	phillySkyline.loadGraphic(Paths.image('phillyStreets/erect/phillySkyline'));
+	phillySkyline.loadGraphic(Paths.image('stages/phillyStreets/erect/phillySkyline'));
 	phillySkyline.scrollFactor.set(0.2, 0.2);
 	phillySkyline.antialiasing = true;
 	add(phillySkyline);
 
 	var phillyForegroundCity = new FlxSprite(600, 69);
-	phillyForegroundCity.loadGraphic(Paths.image('phillyStreets/erect/phillyForegroundCity'));
+	phillyForegroundCity.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyForegroundCity'));
 	phillyForegroundCity.scrollFactor.set(0.3, 0.3);
 	phillyForegroundCity.antialiasing = true;
 	add(phillyForegroundCity);
 
 	var phillyForegroundCity2 = new FlxSprite(1860, 185);
-	phillyForegroundCity2.loadGraphic(Paths.image('phillyStreets/erect/phillyForegroundCity'));
+	phillyForegroundCity2.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyForegroundCity'));
 	phillyForegroundCity2.scrollFactor.set(0.3, 0.3);
 	phillyForegroundCity2.angle = 5;
 	phillyForegroundCity2.flipX = true;
@@ -58,32 +58,32 @@ function create()
 	add(phillyForegroundCity2);
 
 	var phillyConstruction2 = new FlxSprite(1795, 360);
-	phillyConstruction2.loadGraphic(Paths.image('phillyStreets/erect/phillyConstruction'));
+	phillyConstruction2.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyConstruction'));
 	phillyConstruction2.scrollFactor.set(0.7, 1);
 	phillyConstruction2.antialiasing = true;
 	add(phillyConstruction2);
 
 	var phillyHighwayLights = new FlxSprite(122, 201);
-	phillyHighwayLights.loadGraphic(Paths.image('phillyStreets/erect/phillyHighwayLights'));
+	phillyHighwayLights.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyHighwayLights'));
 	phillyHighwayLights.scrollFactor.set(0.8, 0.8);
 	phillyHighwayLights.antialiasing = true;
 	add(phillyHighwayLights);
 
 	var phillyHighwayLights_lightmap = new FlxSprite(122, 201);
-	phillyHighwayLights_lightmap.loadGraphic(Paths.image('phillyStreets/phillyHighwayLights_lightmap'));
+	phillyHighwayLights_lightmap.loadGraphic(Paths.image('stages/phillyStreets/phillyHighwayLights_lightmap'));
 	phillyHighwayLights_lightmap.scrollFactor.set(0.8, 0.8);
 	phillyHighwayLights_lightmap.alpha = 1;
 	phillyHighwayLights_lightmap.antialiasing = true;
 	add(phillyHighwayLights_lightmap);
 
 	var phillyHighway2 = new FlxSprite(-23, 105);
-	phillyHighway2.loadGraphic(Paths.image('phillyStreets/erect/phillyHighway'));
+	phillyHighway2.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyHighway'));
 	phillyHighway2.scrollFactor.set(0.8, 0.8);
 	phillyHighway2.antialiasing = true;
 	add(phillyHighway2);
 
 	var grey1 = new FlxSprite(-388, 7);
-	grey1.loadGraphic(Paths.image('phillyStreets/erect/greyGradient'));
+	grey1.loadGraphic(Paths.image('stages/phillyStreets/erect/greyGradient'));
 	grey1.scrollFactor.set(1, 1);
 	grey1.scale.set(1.3, 1.3);
 	grey1.updateHitbox();
@@ -92,7 +92,7 @@ function create()
 	add(grey1);
 
 	var grey2 = new FlxSprite(-388, 7);
-	grey2.loadGraphic(Paths.image('phillyStreets/erect/greyGradient'));
+	grey2.loadGraphic(Paths.image('stages/phillyStreets/erect/greyGradient'));
 	grey2.scrollFactor.set(1, 1);
 	grey2.scale.set(1.3, 1.3);
 	grey2.updateHitbox();
@@ -101,7 +101,7 @@ function create()
 	add(grey2);
 
 	cars1 = new FlxSprite(1200, 818);
-	cars1.frames = Paths.getSparrowAtlas('phillyStreets/erect/phillyCars');
+	cars1.frames = Paths.getSparrowAtlas('stages/phillyStreets/erect/phillyCars');
 	cars1.animation.addByPrefix('car1', 'car1', 24, false);
 	cars1.animation.addByPrefix('car2', 'car2', 24, false);
 	cars1.animation.addByPrefix('car3', 'car3', 24, false);
@@ -111,7 +111,7 @@ function create()
 	add(cars1);
 
 	cars2 = new FlxSprite(1200, 818);
-	cars2.frames = Paths.getSparrowAtlas('phillyStreets/erect/phillyCars');
+	cars2.frames = Paths.getSparrowAtlas('stages/phillyStreets/erect/phillyCars');
 	cars2.animation.addByPrefix('car1', 'car1', 24, false);
 	cars2.animation.addByPrefix('car2', 'car2', 24, false);
 	cars2.animation.addByPrefix('car3', 'car3', 24, false);
@@ -122,7 +122,7 @@ function create()
 	add(cars2);
 
 	trafficLights = new FlxSprite(1840, 608);
-	trafficLights.frames = Paths.getSparrowAtlas('phillyStreets/erect/phillyTraffic');
+	trafficLights.frames = Paths.getSparrowAtlas('stages/phillyStreets/erect/phillyTraffic');
 	trafficLights.animation.addByPrefix('togreen', 'redtogreen', 24, false);
 	trafficLights.animation.addByPrefix('tored', 'greentored', 24, false);
 	trafficLights.scrollFactor.set(0.9, 1);
@@ -130,7 +130,7 @@ function create()
 	add(trafficLights);
 
 	phillyTraffic_lightmap = new FlxSprite(1840, 608);
-	phillyTraffic_lightmap.loadGraphic(Paths.image('phillyStreets/erect/phillyTraffic_lightmap'));
+	phillyTraffic_lightmap.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyTraffic_lightmap'));
 	phillyTraffic_lightmap.scrollFactor.set(0.9, 1);
 	phillyTraffic_lightmap.alpha = 0.6;
 	phillyTraffic_lightmap.antialiasing = true;
@@ -138,13 +138,13 @@ function create()
 	add(phillyTraffic_lightmap);
 
 	var phillyForeground = new FlxSprite(88, 317);
-	phillyForeground.loadGraphic(Paths.image('phillyStreets/erect/phillyForeground'));
+	phillyForeground.loadGraphic(Paths.image('stages/phillyStreets/erect/phillyForeground'));
 	phillyForeground.scrollFactor.set(1, 1);
 	phillyForeground.antialiasing = true;
 	add(phillyForeground);
 
 	paper = new FlxSprite(350, 608);
-	paper.frames = Paths.getSparrowAtlas('phillyStreets/erect/paper');
+	paper.frames = Paths.getSparrowAtlas('stages/phillyStreets/erect/paper');
 	paper.animation.addByPrefix('paperBlow', 'Paper Blowing instance 1', 24, false);
 	paper.animation.play('paperBlow');
 	paper.scrollFactor.set(1.1, 1.1);
@@ -193,7 +193,7 @@ function initMist()
 {
 	for (mist in mistData)
 	{
-		var mistBackdrop = new FlxBackdrop(Paths.image('phillyStreets/erect/mist' + mist[0]), 0x01);
+		var mistBackdrop = new FlxBackdrop(Paths.image('stages/phillyStreets/erect/mist' + mist[0]), 0x01);
 		mistBackdrop.setPosition(mist[1], mist[2]);
 		mistBackdrop.scrollFactor.set(mist[3], mist[3]);
 		mistBackdrop.scale.set(mist[4], mist[4]);

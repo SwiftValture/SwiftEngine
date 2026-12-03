@@ -17,13 +17,13 @@ function create()
 	stage.defaultCamZoom = 1.1;
 
 	var bg = new FlxSprite(-100, 0);
-	bg.loadGraphic(Paths.image('philly/erect/sky'));
+	bg.loadGraphic(Paths.image('stages/philly/erect/sky'));
 	bg.scrollFactor.set(0.1, 0.1);
 	bg.antialiasing = true;
 	add(bg);
 
 	var city = new FlxSprite(-255, 45);
-	city.loadGraphic(Paths.image('philly/erect/city'));
+	city.loadGraphic(Paths.image('stages/philly/erect/city'));
 	city.setGraphicSize(Std.int(city.width * 0.9));
 	city.updateHitbox();
 	city.scrollFactor.set(0.3, 0.3);
@@ -34,7 +34,7 @@ function create()
 	phillyCityLights = new FlxTypedGroup();
 	add(phillyCityLights);
 
-	light = new FlxSprite(-255, 45).loadGraphic(Paths.image('philly/erect/win'));
+	light = new FlxSprite(-255, 45).loadGraphic(Paths.image('stages/philly/erect/win'));
 	light.scrollFactor.set(0.3, 0.3);
 	light.visible = false;
 	light.setGraphicSize(Std.int(light.width * 0.9));
@@ -44,19 +44,19 @@ function create()
 	phillyCityLights.add(light);
 
 	var streetBehind = new FlxSprite(-299, 144);
-	streetBehind.loadGraphic(Paths.image('philly/erect/behindTrain'));
+	streetBehind.loadGraphic(Paths.image('stages/philly/erect/behindTrain'));
 	streetBehind.scrollFactor.set(1, 1);
 	streetBehind.antialiasing = true;
 	add(streetBehind);
 
 	phillyTrain = new FlxSprite(2000, 360);
-	phillyTrain.loadGraphic(Paths.image('philly/train'));
+	phillyTrain.loadGraphic(Paths.image('stages/philly/train'));
 	phillyTrain.scrollFactor.set(1, 1);
 	phillyTrain.antialiasing = true;
 	add(phillyTrain);
 
 	var street = new FlxSprite(-299, 144);
-	street.loadGraphic(Paths.image('philly/erect/street'));
+	street.loadGraphic(Paths.image('stages/philly/erect/street'));
 	street.scrollFactor.set(1, 1);
 	street.antialiasing = true;
 	add(street);

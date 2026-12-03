@@ -14,7 +14,7 @@ function create()
 	add(solid);
 
 	var crowd = new FlxSprite(682, 290);
-	crowd.frames = Paths.getSparrowAtlas('stage/erect/crowd');
+	crowd.frames = Paths.getSparrowAtlas('stages/stage/erect/crowd');
 	crowd.animation.addByPrefix('idle', 'idle0', 12, true);
 	crowd.animation.play('idle');
 	crowd.scrollFactor.set(0.8, 0.8);
@@ -22,31 +22,31 @@ function create()
 	add(crowd);
 
 	var brightLightSmall = new FlxSprite(967, -103);
-	brightLightSmall.loadGraphic(Paths.image('stage/erect/brightLightSmall'));
+	brightLightSmall.loadGraphic(Paths.image('stages/stage/erect/brightLightSmall'));
 	brightLightSmall.scrollFactor.set(1.2, 1.2);
 	brightLightSmall.antialiasing = true;
 	add(brightLightSmall);
 
 	var bg = new FlxSprite(-765, -247);
-	bg.loadGraphic(Paths.image('stage/erect/bg'));
+	bg.loadGraphic(Paths.image('stages/stage/erect/bg'));
 	bg.scrollFactor.set(1, 1);
 	bg.antialiasing = true;
 	add(bg);
 
 	var server = new FlxSprite(-991, 205);
-	server.loadGraphic(Paths.image('stage/erect/server'));
+	server.loadGraphic(Paths.image('stages/stage/erect/server'));
 	server.scrollFactor.set(1, 1);
 	server.antialiasing = true;
 	add(server);
 
 	var lights = new FlxSprite(-847, -245);
-	lights.loadGraphic(Paths.image('stage/erect/lights'));
+	lights.loadGraphic(Paths.image('stages/stage/erect/lights'));
 	lights.scrollFactor.set(1.2, 1.2);
 	lights.antialiasing = true;
 	add(lights);
 
 	orangeLight = new FlxSprite(189, -500);
-	orangeLight.loadGraphic(Paths.image('stage/erect/orangeLight'));
+	orangeLight.loadGraphic(Paths.image('stages/stage/erect/orangeLight'));
 	orangeLight.scrollFactor.set(1, 1);
 	orangeLight.scale.set(1, 1700);
 	orangeLight.updateHitbox();
@@ -55,21 +55,21 @@ function create()
 	add(orangeLight);
 
 	var lightgreen = new FlxSprite(-171, 242);
-	lightgreen.loadGraphic(Paths.image('stage/erect/lightgreen'));
+	lightgreen.loadGraphic(Paths.image('stages/stage/erect/lightgreen'));
 	lightgreen.scrollFactor.set(1, 1);
 	lightgreen.alpha = 1;
 	lightgreen.antialiasing = true;
 	add(lightgreen);
 
 	var lightred = new FlxSprite(-101, 560);
-	lightred.loadGraphic(Paths.image('stage/erect/lightred'));
+	lightred.loadGraphic(Paths.image('stages/stage/erect/lightred'));
 	lightred.scrollFactor.set(1, 1);
 	lightred.alpha = 1;
 	lightred.antialiasing = true;
 	add(lightred);
 
 	var lightAbove = new FlxSprite(804, -117);
-	lightAbove.loadGraphic(Paths.image('stage/erect/lightAbove'));
+	lightAbove.loadGraphic(Paths.image('stages/stage/erect/lightAbove'));
 	lightAbove.scrollFactor.set(1, 1);
 	lightAbove.alpha = 1;
 	lightAbove.antialiasing = true;

@@ -33,6 +33,8 @@ import shaderslmfao.GausianBlur;
 import shaderslmfao.WarpShader;
 import shaderslmfao.FishEyeShader;
 import shaderslmfao.PixelPerfectShader;
+import WiggleEffect;
+import WiggleEffect.WiggleEffectType;
 import ui.PreferencesMenu;
 #if (VIDEOS_ALLOWED && !html5)
 import hxcodec.VideoSprite;
@@ -203,6 +205,8 @@ class Stage
 		v.set('camHUD', camHUD);
 		v.set('Shader', CustomShader);
 		v.set('CustomShader', CustomShader);
+		v.set('WiggleEffect', WiggleEffect);
+		v.set('WiggleEffectType', WiggleEffectType);
 		v.set('FlxCamera', ShaderCamera);
 		v.set('SwagCamera', SwagCamera);
 		v.set('foregroundSprites', foregroundSprites);
