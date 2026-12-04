@@ -1,11 +1,6 @@
 package;
 
-import flixel.animation.FlxAnimation;
-import Section.SwagSection;
 import flixel.FlxG;
-import flixel.FlxSprite;
-import flixel.animation.FlxBaseAnimation;
-import flixel.graphics.frames.FlxAtlasFrames;
 import animate.FlxAnimate;
 import animate.FlxAnimateFrames;
 import flixel.util.FlxSort;
@@ -72,7 +67,11 @@ class Character extends FlxAnimate
 		dance();
 
 		if (!isAdobeCharacter)
-			animation.finish();
+		{
+			var c = animation.curAnim;
+			if (c == null || !c.looped)
+				animation.finish();
+		}
 
 		if (isPlayer)
 		{
@@ -291,9 +290,6 @@ class Character extends FlxAnimate
 
 	public var danced:Bool = false;
 
-	/**
-	 * FOR GF DANCING SHIT
-	 */
 	public function dance()
 	{
 		if (specialAnim)
@@ -320,7 +316,15 @@ class Character extends FlxAnimate
 				}
 			}
 			else
-				playAnim(withIdleSuffix('idle'));
+			{
+				var idleName = withIdleSuffix('idle');
+				var cur = animation.curAnim;
+
+				if (cur != null && cur.name == idleName && cur.looped && !cur.finished)
+					return;
+
+				playAnim(idleName);
+			}
 		}
 	}
 

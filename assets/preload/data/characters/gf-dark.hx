@@ -5,7 +5,7 @@ char.quickAnimAdd('cheer', 'GF Cheer');
 char.animation.addByIndices('danceLeft', 'GF Dancing Beat', [0, 1, 2, 4, 7, 10, 13], "", 12, false);
 char.animation.addByIndices('danceRight', 'GF Dancing Beat', [15, 16, 17, 21, 22, 25, 28], "", 12, false);
 char.animation.addByPrefix('scared', 'GF FEAR', 24, true);
-char.animation.addByIndices('sad', 'gf sad', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "", 24, false);
+char.animation.addByIndices('sad', 'gf sad', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "", 24, true);
 char.loadOffsetFile(char.curCharacter);
 char.playAnim('danceRight');
 char.flipX = false;

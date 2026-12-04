@@ -1,8 +1,6 @@
 package;
 
 import flixel.system.ui.FlxSoundTray;
-import openfl.display.Bitmap;
-import openfl.Assets;
 
 class CustomSoundTray extends FlxSoundTray
 {

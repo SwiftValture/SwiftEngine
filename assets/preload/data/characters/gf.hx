@@ -12,7 +12,7 @@ char.quickAnimAdd('cheer', 'GF Cheer');
 char.animation.addByIndices('hairBlow', 'GF Dancing Beat Hair blowing', [0, 1, 2, 3], "", 24, true);
 char.animation.addByIndices('hairFall', 'GF Dancing Beat Hair Landing', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "", 24, false);
 char.animation.addByPrefix('scared', 'GF FEAR', 24, true);
-char.animation.addByIndices('sad', 'gf sad', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "", 24, false);
+char.animation.addByIndices('sad', 'gf sad', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "", 24, true);
 char.loadOffsetFile(char.curCharacter);
 char.playAnim('danceRight');
 char.flipX = false;
