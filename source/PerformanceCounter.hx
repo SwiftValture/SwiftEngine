@@ -17,7 +17,7 @@ class PerformanceCounter extends Sprite
 	private var text:TextField;
 	private var background:Shape;
 
-	private static inline var DISPLAY_INTERVAL:Float = 0.05;
+	private static inline var DISPLAY_INTERVAL:Float = 0.5;
 	private static inline var FPS_WINDOW:Float = 1.0;
 	private static inline var MAX_SAMPLES:Int = 20000;
 

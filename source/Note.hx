@@ -166,7 +166,8 @@ class Note extends FlxSprite
 
 	override function update(elapsed:Float)
 	{
-		super.update(elapsed);
+		if (!(isSustainNote && trail != null))
+			super.update(elapsed);
 
 		var songPos:Float = Conductor.getTimeWithDelta();
 

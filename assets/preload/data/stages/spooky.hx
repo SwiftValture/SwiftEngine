@@ -4,7 +4,7 @@ var lightningOffset = 8;
 
 function create()
 {
-	var hallowTex = Paths.getSparrowAtlas('halloween_bg');
+	var hallowTex = Paths.getSparrowAtlas('stages/spooky/halloween_bg');
 
 	halloweenBG = new FlxSprite(-200, -100);
 	halloweenBG.frames = hallowTex;

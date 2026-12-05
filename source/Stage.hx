@@ -33,6 +33,7 @@ import shaderslmfao.GausianBlur;
 import shaderslmfao.WarpShader;
 import shaderslmfao.FishEyeShader;
 import shaderslmfao.PixelPerfectShader;
+import shaderslmfao.PixelPerfect;
 import WiggleEffect;
 import WiggleEffect.WiggleEffectType;
 import ui.PreferencesMenu;
@@ -289,6 +290,7 @@ class Stage
 		v.set('AdjustColorShader', AdjustColorShader);
 		v.set('FishEyeShader', FishEyeShader);
 		v.set('PixelPerfectShader', PixelPerfectShader);
+		v.set('PixelPerfect', PixelPerfect);
 		v.set('BuildingShaders', BuildingShaders);
 		v.set('RainShader', RainShader);
 		v.set('MissMeShader', MissMeShader);

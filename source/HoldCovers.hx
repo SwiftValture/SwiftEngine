@@ -272,8 +272,6 @@ class HoldCovers extends FlxTypedGroup<HoldCover>
 			if (cover.alive)
 				updateCoverPosition(cover);
 		}
-
-		visible = PreferencesMenu.getPref('show splashes');
 	}
 
 	function updateCoverPosition(cover:HoldCover):Void

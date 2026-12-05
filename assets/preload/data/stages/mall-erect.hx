@@ -10,7 +10,7 @@ function create()
 	stage.gfVersion = 'gf-christmas';
 
 	var bgWalls = new FlxSprite();
-	bgWalls.loadGraphic(Paths.image('christmas/erect/bgWalls'));
+	bgWalls.loadGraphic(Paths.image('stages/christmas/erect/bgWalls'));
 	bgWalls.scale.set(0.9, 0.9);
 	bgWalls.updateHitbox();
 	bgWalls.setPosition(-726, -566);
@@ -19,7 +19,7 @@ function create()
 	add(bgWalls);
 
 	upperBoppers = new FlxSprite();
-	upperBoppers.frames = Paths.getSparrowAtlas('christmas/erect/upperBop');
+	upperBoppers.frames = Paths.getSparrowAtlas('stages/christmas/erect/upperBop');
 	upperBoppers.animation.addByPrefix('idle', 'upperBop', 24, false);
 	upperBoppers.animation.play('idle');
 	upperBoppers.scale.set(0.85, 0.85);
@@ -30,7 +30,7 @@ function create()
 	add(upperBoppers);
 
 	var bgEscalator = new FlxSprite();
-	bgEscalator.loadGraphic(Paths.image('christmas/erect/bgEscalator'));
+	bgEscalator.loadGraphic(Paths.image('stages/christmas/erect/bgEscalator'));
 	bgEscalator.scale.set(0.9, 0.9);
 	bgEscalator.updateHitbox();
 	bgEscalator.setPosition(-1100, -540);
@@ -39,13 +39,13 @@ function create()
 	add(bgEscalator);
 
 	var christmasTree = new FlxSprite(370, -250);
-	christmasTree.loadGraphic(Paths.image('christmas/erect/christmasTree'));
+	christmasTree.loadGraphic(Paths.image('stages/christmas/erect/christmasTree'));
 	christmasTree.scrollFactor.set(0.4, 0.4);
 	christmasTree.antialiasing = true;
 	add(christmasTree);
 
 	var fog = new FlxSprite();
-	fog.loadGraphic(Paths.image('christmas/erect/white'));
+	fog.loadGraphic(Paths.image('stages/christmas/erect/white'));
 	fog.scale.set(0.9, 0.9);
 	fog.updateHitbox();
 	fog.setPosition(-1000, 100);
@@ -58,7 +58,7 @@ function create()
 	colorShaderBoppers.brightness.value = [20];
 
 	bottomBoppers = new FlxSprite(-410, 100);
-	bottomBoppers.frames = Paths.getSparrowAtlas('christmas/erect/bottomBop');
+	bottomBoppers.frames = Paths.getSparrowAtlas('stages/christmas/erect/bottomBop');
 	bottomBoppers.animation.addByPrefix('idle', 'bottomBop', 24, false);
 	bottomBoppers.animation.play('idle');
 	bottomBoppers.scrollFactor.set(0.9, 0.9);
@@ -73,7 +73,7 @@ function create()
 	add(snowUnder);
 
 	var fgSnow = new FlxSprite();
-	fgSnow.loadGraphic(Paths.image('christmas/fgSnow'));
+	fgSnow.loadGraphic(Paths.image('stages/christmas/fgSnow'));
 	fgSnow.scale.set(1.1, 1);
 	fgSnow.updateHitbox();
 	fgSnow.setPosition(-1350, 680);
@@ -85,7 +85,7 @@ function create()
 	add(dad);
 
 	santa = new FlxSprite();
-	santa.frames = Paths.getSparrowAtlas('christmas/santa');
+	santa.frames = Paths.getSparrowAtlas('stages/christmas/santa');
 	santa.animation.addByPrefix('idle', 'santa idle in fear', 24, false);
 	santa.animation.play('idle');
 	santa.setPosition(-840, 150);

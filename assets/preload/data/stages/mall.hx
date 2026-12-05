@@ -7,7 +7,7 @@ function create()
 	stage.gfVersion = 'gf-christmas';
 	stage.defaultCamZoom = 0.80;
 
-	var bg = new FlxSprite(-1000, -500).loadGraphic(Paths.image('christmas/bgWalls'));
+	var bg = new FlxSprite(-1000, -500).loadGraphic(Paths.image('stages/christmas/bgWalls'));
 	bg.antialiasing = true;
 	bg.scrollFactor.set(0.2, 0.2);
 	bg.active = false;
@@ -16,7 +16,7 @@ function create()
 	add(bg);
 
 	upperBoppers = new FlxSprite(-240, -90);
-	upperBoppers.frames = Paths.getSparrowAtlas('christmas/upperBop');
+	upperBoppers.frames = Paths.getSparrowAtlas('stages/christmas/upperBop');
 	upperBoppers.animation.addByPrefix('bop', "Upper Crowd Bob", 24, false);
 	upperBoppers.antialiasing = true;
 	upperBoppers.scrollFactor.set(0.33, 0.33);
@@ -24,7 +24,7 @@ function create()
 	upperBoppers.updateHitbox();
 	add(upperBoppers);
 
-	var bgEscalator = new FlxSprite(-1100, -600).loadGraphic(Paths.image('christmas/bgEscalator'));
+	var bgEscalator = new FlxSprite(-1100, -600).loadGraphic(Paths.image('stages/christmas/bgEscalator'));
 	bgEscalator.antialiasing = true;
 	bgEscalator.scrollFactor.set(0.3, 0.3);
 	bgEscalator.active = false;
@@ -32,13 +32,13 @@ function create()
 	bgEscalator.updateHitbox();
 	add(bgEscalator);
 
-	var tree = new FlxSprite(370, -250).loadGraphic(Paths.image('christmas/christmasTree'));
+	var tree = new FlxSprite(370, -250).loadGraphic(Paths.image('stages/christmas/christmasTree'));
 	tree.antialiasing = true;
 	tree.scrollFactor.set(0.40, 0.40);
 	add(tree);
 
 	bottomBoppers = new FlxSprite(-300, 140);
-	bottomBoppers.frames = Paths.getSparrowAtlas('christmas/bottomBop');
+	bottomBoppers.frames = Paths.getSparrowAtlas('stages/christmas/bottomBop');
 	bottomBoppers.animation.addByPrefix('bop', 'Bottom Level Boppers', 24, false);
 	bottomBoppers.antialiasing = true;
 	bottomBoppers.scrollFactor.set(0.9, 0.9);
@@ -46,13 +46,13 @@ function create()
 	bottomBoppers.updateHitbox();
 	add(bottomBoppers);
 
-	var fgSnow = new FlxSprite(-600, 700).loadGraphic(Paths.image('christmas/fgSnow'));
+	var fgSnow = new FlxSprite(-600, 700).loadGraphic(Paths.image('stages/christmas/fgSnow'));
 	fgSnow.active = false;
 	fgSnow.antialiasing = true;
 	add(fgSnow);
 
 	santa = new FlxSprite(-840, 150);
-	santa.frames = Paths.getSparrowAtlas('christmas/santa');
+	santa.frames = Paths.getSparrowAtlas('stages/christmas/santa');
 	santa.animation.addByPrefix('idle', 'santa idle in fear', 24, false);
 	santa.antialiasing = true;
 	add(santa);

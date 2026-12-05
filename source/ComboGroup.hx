@@ -4,6 +4,8 @@ import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.group.FlxSpriteGroup;
 import flixel.tweens.FlxTween;
+import shaderslmfao.PixelPerfectShader;
+import shaderslmfao.PixelPerfect;
 
 class ComboGroup extends FlxSpriteGroup
 {
@@ -32,7 +34,10 @@ class ComboGroup extends FlxSpriteGroup
 			rating.velocity.x -= FlxG.random.int(0, 10);
 		}
 		if (pixel)
+		{
 			rating.setGraphicSize(Std.int(rating.width * PlayState.daPixelZoom * 0.7));
+			PixelPerfect.sprite(rating, 1);
+		}
 		else
 		{
 			rating.setGraphicSize(Std.int(rating.width * 0.7));
@@ -72,7 +77,10 @@ class ComboGroup extends FlxSpriteGroup
 			numScore.x = -(43 * daLoop) + 40;
 
 			if (pixel)
+			{
 				numScore.setGraphicSize(Std.int(numScore.width * PlayState.daPixelZoom * 0.8));
+				PixelPerfect.sprite(numScore, 1);
+			}
 			else
 			{
 				numScore.antialiasing = true;

@@ -174,6 +174,10 @@ class PlayState extends MusicBeatState
 	var downscrollPref:Bool = false;
 	var middlescrollPref:Bool = false;
 	var camMovementPref:Bool = false;
+	var lastCamAnim:String = null;
+	var camAnimValid:Bool = false;
+	var camAnimX:Float = 0;
+	var camAnimY:Float = 0;
 	var camZoomPref:Bool = true;
 	var testModchartPref:Bool = false;
 
@@ -352,6 +356,7 @@ class PlayState extends MusicBeatState
 		generateSong();
 
 		holdCovers = new HoldCovers(function(mustPress:Bool, lane:Int) return strums.getStrum(lane, mustPress), camHUD);
+		holdCovers.visible = PreferencesMenu.getPref('show splashes');
 		add(holdCovers);
 		add(grpNoteSplashes);
 
@@ -1482,6 +1487,8 @@ class PlayState extends MusicBeatState
 		camZoomPref = PreferencesMenu.getPref('camera-zoom');
 		testModchartPref = PreferencesMenu.getPref('Test Modchart');
 		offsetSing = PreferencesMenu.getPref('camMovementStrength');
+		if (holdCovers != null)
+			holdCovers.visible = PreferencesMenu.getPref('show splashes');
 	}
 
 	private var paused:Bool = false;
@@ -1545,27 +1552,45 @@ class PlayState extends MusicBeatState
 
 		if (camMovementPref)
 		{
-			var anim:String = '';
+			var camChar = !cameraRightSide ? dad : boyfriend;
+			var anim:String = (camChar != null && camChar.animation.curAnim != null) ? camChar.animation.curAnim.name : '';
 
-			if (!cameraRightSide && dad != null)
+			if (anim != lastCamAnim)
 			{
-				anim = dad.animation.curAnim.name;
-			}
-			else if (cameraRightSide && boyfriend != null)
-			{
-				anim = boyfriend.animation.curAnim.name;
+				lastCamAnim = anim;
+				camAnimValid = true;
+
+				if (anim.contains('miss') || anim.startsWith('idle') || anim.startsWith('dance'))
+				{
+					camAnimX = 0;
+					camAnimY = 0;
+				}
+				else if (anim.startsWith('singLEFT'))
+				{
+					camAnimX = -offsetSing;
+					camAnimY = 0;
+				}
+				else if (anim.startsWith('singDOWN'))
+				{
+					camAnimX = 0;
+					camAnimY = offsetSing;
+				}
+				else if (anim.startsWith('singUP'))
+				{
+					camAnimX = 0;
+					camAnimY = -offsetSing;
+				}
+				else if (anim.startsWith('singRIGHT'))
+				{
+					camAnimX = offsetSing;
+					camAnimY = 0;
+				}
+				else
+					camAnimValid = false;
 			}
 
-			if (anim.contains('miss') || anim.startsWith('idle') || anim.startsWith('dance'))
-				doScrollStuff(0, 0);
-			else if (anim.startsWith('singLEFT'))
-				doScrollStuff(-offsetSing, 0);
-			else if (anim.startsWith('singDOWN'))
-				doScrollStuff(0, offsetSing);
-			else if (anim.startsWith('singUP'))
-				doScrollStuff(0, -offsetSing);
-			else if (anim.startsWith('singRIGHT'))
-				doScrollStuff(offsetSing, 0);
+			if (camAnimValid)
+				doScrollStuff(camAnimX, camAnimY);
 		}
 
 		updateScrollOffset();

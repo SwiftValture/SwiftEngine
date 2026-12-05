@@ -10,12 +10,12 @@ var startedMoving = false;
 
 function create()
 {
-	var bg = new FlxSprite(-100).loadGraphic(Paths.image('philly/sky'));
+	var bg = new FlxSprite(-100).loadGraphic(Paths.image('stages/philly/sky'));
 	bg.scrollFactor.set(0.1, 0.1);
 	bg.antialiasing = true;
 	add(bg);
 
-	var city = new FlxSprite(-10).loadGraphic(Paths.image('philly/city'));
+	var city = new FlxSprite(-10).loadGraphic(Paths.image('stages/philly/city'));
 	city.scrollFactor.set(0.3, 0.3);
 	city.setGraphicSize(Std.int(city.width * 0.85));
 	city.updateHitbox();
@@ -28,7 +28,7 @@ function create()
 
 	for (i in 0...5)
 	{
-		var light = new FlxSprite(city.x).loadGraphic(Paths.image('philly/win' + i));
+		var light = new FlxSprite(city.x).loadGraphic(Paths.image('stages/philly/win' + i));
 		light.scrollFactor.set(0.3, 0.3);
 		light.visible = false;
 		light.setGraphicSize(Std.int(light.width * 0.85));
@@ -38,18 +38,18 @@ function create()
 		phillyCityLights.add(light);
 	}
 
-	var streetBehind = new FlxSprite(-40, 50).loadGraphic(Paths.image('philly/behindTrain'));
+	var streetBehind = new FlxSprite(-40, 50).loadGraphic(Paths.image('stages/philly/behindTrain'));
 	streetBehind.antialiasing = true;
 	add(streetBehind);
 
-	phillyTrain = new FlxSprite(2000, 360).loadGraphic(Paths.image('philly/train'));
+	phillyTrain = new FlxSprite(2000, 360).loadGraphic(Paths.image('stages/philly/train'));
 	phillyTrain.antialiasing = true;
 	add(phillyTrain);
 
 	stage.trainSound = new FlxSound().loadEmbedded(Paths.sound('train_passes'));
 	FlxG.sound.list.add(stage.trainSound);
 
-	var street = new FlxSprite(-40, streetBehind.y).loadGraphic(Paths.image('philly/street'));
+	var street = new FlxSprite(-40, streetBehind.y).loadGraphic(Paths.image('stages/philly/street'));
 	street.antialiasing = true;
 	add(street);
 }

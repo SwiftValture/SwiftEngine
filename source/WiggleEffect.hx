@@ -21,15 +21,24 @@ class WiggleEffect
 	public var waveSpeed(default, set):Float = 0;
 	public var waveFrequency(default, set):Float = 0;
 	public var waveAmplitude(default, set):Float = 0;
+	public var pixelSize(default, set):Float = 0;
 
 	public function new():Void
 	{
 		shader.uTime.value = [0];
+		shader.uPixelSize.value = [0.0];
 	}
 
 	public function update(elapsed:Float):Void
 	{
 		shader.uTime.value[0] += elapsed;
+	}
+
+	function set_pixelSize(v:Float):Float
+	{
+		pixelSize = v;
+		shader.uPixelSize.value = [v];
+		return v;
 	}
 
 	function set_effectType(v:WiggleEffectType):WiggleEffectType
@@ -65,70 +74,86 @@ class WiggleEffect
 class WiggleShader extends FlxShader
 {
 	@:glFragmentSource('
-#pragma header
-//uniform float tx, ty; // x,y waves phase
-uniform float uTime;
-
-const int EFFECT_TYPE_DREAMY = 0;
-const int EFFECT_TYPE_WAVY = 1;
-const int EFFECT_TYPE_HEAT_WAVE_HORIZONTAL = 2;
-const int EFFECT_TYPE_HEAT_WAVE_VERTICAL = 3;
-const int EFFECT_TYPE_FLAG = 4;
-
-uniform int effectType;
-
-/**
-* How fast the waves move over time
-*/
-uniform float uSpeed;
-
-/**
-* Number of waves over time
-*/
-uniform float uFrequency;
-
-/**
-* How much the pixels are going to stretch over the waves
-*/
-uniform float uWaveAmplitude;
-
-vec2 sineWave(vec2 pt)
-{
-	float x = 0.0;
-	float y = 0.0;
-
-	if (effectType == EFFECT_TYPE_DREAMY)
+	#pragma header
+	//uniform float tx, ty; // x,y waves phase
+	uniform float uTime;
+	
+	const int EFFECT_TYPE_DREAMY = 0;
+	const int EFFECT_TYPE_WAVY = 1;
+	const int EFFECT_TYPE_HEAT_WAVE_HORIZONTAL = 2;
+	const int EFFECT_TYPE_HEAT_WAVE_VERTICAL = 3;
+	const int EFFECT_TYPE_FLAG = 4;
+	
+	uniform int effectType;
+	
+	/**
+	* How fast the waves move over time
+	*/
+	uniform float uSpeed;
+	
+	/**
+	* Number of waves over time
+	*/
+	uniform float uFrequency;
+	
+	/**
+	* How much the pixels are going to stretch over the waves
+	*/
+	uniform float uWaveAmplitude;
+	
+	vec2 sineWave(vec2 pt)
 	{
-		float offsetX = sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
-		pt.x += offsetX; // * (pt.y - 1.0); // <- Uncomment to stop bottom part of the screen from moving
+		float x = 0.0;
+		float y = 0.0;
+	
+		if (effectType == EFFECT_TYPE_DREAMY)
+		{
+			float offsetX = sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+			pt.x += offsetX; // * (pt.y - 1.0); // <- Uncomment to stop bottom part of the screen from moving
+		}
+		else if (effectType == EFFECT_TYPE_WAVY)
+		{
+			float offsetY = sin(pt.x * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+			pt.y += offsetY; // * (pt.y - 1.0); // <- Uncomment to stop bottom part of the screen from moving
+		}
+		else if (effectType == EFFECT_TYPE_HEAT_WAVE_HORIZONTAL)
+		{
+			x = sin(pt.x * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+		}
+		else if (effectType == EFFECT_TYPE_HEAT_WAVE_VERTICAL)
+		{
+			y = sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
+		}
+		else if (effectType == EFFECT_TYPE_FLAG)
+		{
+			y = sin(pt.y * uFrequency + 10.0 * pt.x + uTime * uSpeed) * uWaveAmplitude;
+			x = sin(pt.x * uFrequency + 5.0 * pt.y + uTime * uSpeed) * uWaveAmplitude;
+		}
+	
+		return vec2(pt.x + x, pt.y + y);
 	}
-	else if (effectType == EFFECT_TYPE_WAVY)
+	
+	uniform float uPixelSize;
+	
+	vec2 snapUV(vec2 uv)
 	{
-		float offsetY = sin(pt.x * uFrequency + uTime * uSpeed) * uWaveAmplitude;
-		pt.y += offsetY; // * (pt.y - 1.0); // <- Uncomment to stop bottom part of the screen from moving
+		vec2 size = openfl_TextureSize;
+		return (floor(uv * size / uPixelSize) + 0.5) * uPixelSize / size;
 	}
-	else if (effectType == EFFECT_TYPE_HEAT_WAVE_HORIZONTAL)
+	
+	void main()
 	{
-		x = sin(pt.x * uFrequency + uTime * uSpeed) * uWaveAmplitude;
-	}
-	else if (effectType == EFFECT_TYPE_HEAT_WAVE_VERTICAL)
-	{
-		y = sin(pt.y * uFrequency + uTime * uSpeed) * uWaveAmplitude;
-	}
-	else if (effectType == EFFECT_TYPE_FLAG)
-	{
-		y = sin(pt.y * uFrequency + 10.0 * pt.x + uTime * uSpeed) * uWaveAmplitude;
-		x = sin(pt.x * uFrequency + 5.0 * pt.y + uTime * uSpeed) * uWaveAmplitude;
-	}
-
-	return vec2(pt.x + x, pt.y + y);
-}
-
-void main()
-{
-	vec2 uv = sineWave(openfl_TextureCoordv);
-	gl_FragColor = texture2D(bitmap, uv);
-}')
+		vec2 uv = openfl_TextureCoordv;
+		if (uPixelSize > 0.0)
+			uv = snapUV(uv); // jede Pixelzeile bekommt genau einen Wellenwert
+	
+		uv = sineWave(uv);
+	
+		if (uPixelSize > 0.0)
+			uv = snapUV(uv); // gesampelt wird nur noch in der Pixelmitte
+	
+		gl_FragColor = flixel_texture2D(bitmap, uv);
+	}')
 	public function new()
 	{
 		super();

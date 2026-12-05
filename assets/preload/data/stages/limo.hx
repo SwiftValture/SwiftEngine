@@ -4,17 +4,17 @@ var fastCarCanDrive = true;
 
 function create()
 {
-	stage.curStage = 'limo';
+	stage.curStage = 'stages/limo';
 	stage.gfVersion = 'gf-car';
 	stage.defaultCamZoom = 0.90;
 
-	var skyBG = new FlxSprite(-120, -50).loadGraphic(Paths.image('limo/limoSunset'));
+	var skyBG = new FlxSprite(-120, -50).loadGraphic(Paths.image('stages/limo/limoSunset'));
 	skyBG.scrollFactor.set(0.1, 0.1);
 	skyBG.antialiasing = true;
 	add(skyBG);
 
 	var bgLimo = new FlxSprite(-200, 480);
-	bgLimo.frames = Paths.getSparrowAtlas('limo/bgLimo');
+	bgLimo.frames = Paths.getSparrowAtlas('stages/limo/bgLimo');
 	bgLimo.animation.addByPrefix('drive', "background limo pink", 24);
 	bgLimo.animation.play('drive');
 	bgLimo.scrollFactor.set(0.4, 0.4);
@@ -31,17 +31,17 @@ function create()
 		grpLimoDancers.add(dancer);
 	}
 
-	var overlayShit = new FlxSprite(-500, -600).loadGraphic(Paths.image('limo/limoOverlay'));
+	var overlayShit = new FlxSprite(-500, -600).loadGraphic(Paths.image('stages/limo/limoOverlay'));
 	overlayShit.alpha = 0.5;
 
 	var limo = new FlxSprite(-120, 550);
-	limo.frames = Paths.getSparrowAtlas('limo/limoDrive');
+	limo.frames = Paths.getSparrowAtlas('stages/limo/limoDrive');
 	limo.animation.addByPrefix('drive', "Limo stage", 24);
 	limo.animation.play('drive');
 	limo.antialiasing = true;
 	stage.limo = limo;
 
-	fastCar = new FlxSprite(-300, 160).loadGraphic(Paths.image('limo/fastCarLol'));
+	fastCar = new FlxSprite(-300, 160).loadGraphic(Paths.image('stages/limo/fastCarLol'));
 
 	// PlayState.windyCombo = true;
 }

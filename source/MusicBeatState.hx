@@ -43,18 +43,22 @@ class MusicBeatState extends FlxUIState
 
 	private function updateCurStep():Void
 	{
-		var lastChange:BPMChangeEvent = {
-			stepTime: 0,
-			songTime: 0,
-			bpm: 0
-		}
-		for (i in 0...Conductor.bpmChangeMap.length)
+		var stepTime:Int = 0;
+		var songTime:Float = 0;
+		var map = Conductor.bpmChangeMap;
+
+		var i:Int = map.length;
+		while (i-- > 0)
 		{
-			if (Conductor.songPosition >= Conductor.bpmChangeMap[i].songTime)
-				lastChange = Conductor.bpmChangeMap[i];
+			if (Conductor.songPosition >= map[i].songTime)
+			{
+				stepTime = map[i].stepTime;
+				songTime = map[i].songTime;
+				break;
+			}
 		}
 
-		curStep = lastChange.stepTime + Math.floor((Conductor.songPosition - lastChange.songTime) / Conductor.stepCrochet);
+		curStep = stepTime + Math.floor((Conductor.songPosition - songTime) / Conductor.stepCrochet);
 	}
 
 	public function stepHit():Void

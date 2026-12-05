@@ -44,6 +44,7 @@ function create()
 	wiggle.waveSpeed = 2 * 0.8;
 	wiggle.waveFrequency = 4 * 0.4;
 	wiggle.waveAmplitude = 0.011;
+	wiggle.pixelSize = 1;
 	wiggle.effectType = WiggleEffectType.DREAMY;
 
 	for (i in [backspikes, school, backspike, street])
