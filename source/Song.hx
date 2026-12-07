@@ -35,11 +35,8 @@ typedef CamEvent =
 	var target:Int;
 
 	@:optional var ease:String;
-
 	@:optional var duration:Null<Float>;
-
 	@:optional var x:Null<Float>;
-
 	@:optional var y:Null<Float>;
 }
 

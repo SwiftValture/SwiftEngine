@@ -28,10 +28,10 @@ class NoteSplash extends FlxSprite
 		setupNoteSplash(x, y, noteData);
 	}
 
-	public function setupNoteSplash(x:Float, y:Float, ?noteData:Int = 0)
+	public function setupNoteSplash(x:Float, y:Float, noteData:Int = 0)
 	{
 		setPosition(x, y);
-		alpha = 0.6;
+		alpha = 1.0;
 		animation.play('note' + noteData + '-' + FlxG.random.int(0, 1), true);
 		animation.curAnim.frameRate = 24 + FlxG.random.int(-2, 2);
 		updateHitbox();
