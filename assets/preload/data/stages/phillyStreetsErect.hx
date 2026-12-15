@@ -1,3 +1,4 @@
+var rainTimeScale = 1.0;
 var colorShaderBf = null;
 var colorShaderGf = null;
 var colorShaderDad = null;
@@ -176,7 +177,7 @@ function create()
 		rainShaderIntensity = 0.01;
 
 	rainShader = new RainShader();
-	rainShader.uRainColor.value = getColorVec(stage.rainColor);
+	rainShader.uRainColor.value = getColorVec(0xFF6680CC);
 	rainShader.uScale.value = [FlxG.height / 200];
 	rainShader.uIntensity.value = [rainShaderIntensity];
 	rainShader.uTime.value = [0];
@@ -426,7 +427,7 @@ function update(elapsed, inCutscene)
 {
 	if (rainShader != null)
 	{
-		time += elapsed * stage.rainTimeScale;
+		time += elapsed * rainTimeScale;
 
 		rainShader.uCameraBounds.value = [
 			FlxG.camera.viewLeft,
@@ -436,7 +437,7 @@ function update(elapsed, inCutscene)
 		];
 		rainShader.uTime.value = [time];
 
-		stage.rainTimeScale = smoothLerpPrecision(stage.rainTimeScale, 0.02, elapsed, 2.5);
+		rainTimeScale = smoothLerpPrecision(rainTimeScale, 0.02, elapsed, 2.5);
 	}
 
 	_timer += elapsed;
@@ -507,4 +508,9 @@ function beatHit(curBeat)
 
 	if (cars2 != null && FlxG.random.bool(10) && curBeat != (lastChange + changeInterval) && car2Interruptable && !lightsStop)
 		driveCarBack(cars2);
+}
+
+function onNoteHit(note, isPlayer)
+{
+	rainTimeScale += 0.7;
 }

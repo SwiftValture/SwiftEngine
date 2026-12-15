@@ -25,6 +25,11 @@ class Character extends FlxAnimate
 	public var holdTimer:Float = 0;
 	public var holdTime:Float = 6.1;
 
+	public var holdStyle:String = 'default';
+
+	public inline function isLegacyHold():Bool
+		return holdStyle == 'legacy';
+
 	public var animationNotes:Array<Dynamic> = [];
 
 	public var isAdobeCharacter:Bool = false;
@@ -38,6 +43,10 @@ class Character extends FlxAnimate
 	public var danceSides:Bool = false;
 
 	public var danceInterval:Int = -1;
+
+	// kleiner beispiel wie man es nutzt char.cameraOffsetY = 100
+	public var cameraOffsetX:Float = 0;
+	public var cameraOffsetY:Float = 0;
 
 	public var noDance:Bool = false;
 
@@ -164,13 +173,13 @@ class Character extends FlxAnimate
 		onUpdateFunc = interp.variables.get('onUpdate');
 	}
 
-	public function loadMappedAnims()
+	public function loadMappedAnims(chart:String = 'picospeaker', song:String = 'stress')
 	{
-		var swagshit = Song.loadFromJson('picospeaker', 'stress');
+		var swagshit = Song.loadFromJson(chart, song);
 
-		var notes = swagshit.notes;
+		animationNotes = [];
 
-		for (section in notes)
+		for (section in swagshit.notes)
 		{
 			for (idk in section.sectionNotes)
 			{
@@ -178,7 +187,6 @@ class Character extends FlxAnimate
 			}
 		}
 
-		TankmenBG.animationNotes = animationNotes;
 		animationNotes.sort(sortAnims);
 	}
 
@@ -234,7 +242,8 @@ class Character extends FlxAnimate
 		{
 			var name:String = cur.name;
 
-			if (cur.finished && !name.endsWith(HOLD_SUFFIX) && !name.endsWith(END_SUFFIX) && animation.exists(name + HOLD_SUFFIX))
+			if (isLegacyHold()) {}
+			else if (cur.finished && !name.endsWith(HOLD_SUFFIX) && !name.endsWith(END_SUFFIX) && animation.exists(name + HOLD_SUFFIX))
 				playAnim(name + HOLD_SUFFIX, true);
 			else if (cur.finished && name.endsWith(END_SUFFIX) && name.startsWith('sing'))
 				dance();
@@ -255,7 +264,7 @@ class Character extends FlxAnimate
 			if (holdTimer > singTimeSec)
 			{
 				holdTimer = 0;
-				if (animation.exists(base + END_SUFFIX))
+				if (!isLegacyHold() && animation.exists(base + END_SUFFIX))
 					playAnim(base + END_SUFFIX, true);
 				else
 					dance();

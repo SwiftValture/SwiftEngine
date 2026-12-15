@@ -1,11 +1,14 @@
 var grpLimoDancers = null;
 var fastCar = null;
 var fastCarCanDrive = true;
+var limo = null;
 
 function create()
 {
 	stage.curStage = 'stages/limo';
 	stage.gfVersion = 'gf-car';
+	stage.cameraOffsetGfX = 0;
+	stage.cameraOffsetGfY = -350;
 	stage.defaultCamZoom = 0.90;
 
 	var skyBG = new FlxSprite(-120, -50).loadGraphic(Paths.image('stages/limo/limoSunset'));
@@ -34,12 +37,11 @@ function create()
 	var overlayShit = new FlxSprite(-500, -600).loadGraphic(Paths.image('stages/limo/limoOverlay'));
 	overlayShit.alpha = 0.5;
 
-	var limo = new FlxSprite(-120, 550);
+	limo = new FlxSprite(-120, 550);
 	limo.frames = Paths.getSparrowAtlas('stages/limo/limoDrive');
 	limo.animation.addByPrefix('drive', "Limo stage", 24);
 	limo.animation.play('drive');
 	limo.antialiasing = true;
-	stage.limo = limo;
 
 	fastCar = new FlxSprite(-300, 160).loadGraphic(Paths.image('stages/limo/fastCarLol'));
 
@@ -54,7 +56,12 @@ function positionCharacters(dad, gf, boyfriend, gfName)
 	resetFastCar();
 	add(fastCar);
 
-	stage.cameraOffsetbfX = 25;
+	add(gf);
+	add(limo);
+	add(dad);
+	add(boyfriend);
+
+	stage.cameraOffsetbfX = -200;
 	stage.cameraOffsetDadY = 100;
 }
 

@@ -159,7 +159,7 @@
 	<haxedef name="CAN_OPEN_LINKS" unless="switch" />
 	<haxedef name="CAN_CHEAT" if="switch debug" />
 
-	<!-- <haxedef name="CLEAR_INPUT_SAVE"/> -->
+	<haxeflag name="-dce" value="no" />
 
 	<section if="newgrounds">
 		<!-- Enables Ng.core.verbose -->

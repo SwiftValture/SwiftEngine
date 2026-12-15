@@ -61,6 +61,7 @@ function create()
 function positionCharacters(dad, gf, boyfriend, gfName)
 {
 	boyfriend.x += 200;
+	stage.cameraOffsetbfY = -100;
 }
 
 function beatHit(curBeat)

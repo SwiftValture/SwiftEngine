@@ -20,7 +20,7 @@ class Conductor
 	public static var lastSongPos:Float;
 	public static var offset:Float = 0;
 
-	public static var safeFrames:Int = 1;
+	public static var safeFrames:Int = 10;
 	public static var safeZoneOffset:Float = (safeFrames / 60) * 1000;
 
 	public static var bpmChangeMap:Array<BPMChangeEvent> = [];

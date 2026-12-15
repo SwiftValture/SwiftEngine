@@ -17,6 +17,9 @@ function create()
 
 	stage.defaultCamZoom = 0.90;
 
+	PlayState.gameOverVoice = 'jeffGameover/jeffGameover-';
+	PlayState.gameOverVoiceCensor = [1, 3, 8, 13, 17, 21];
+
 	var bg = new BGSprite('stages/tank/tankSky', -400, -400, 0, 0);
 	add(bg);
 
@@ -52,8 +55,8 @@ function create()
 	tankGround = new BGSprite('stages/tank/tankRolling', 300, 300, 0.5, 0.5, ['BG tank w lighting'], true);
 	add(tankGround);
 
-	stage.tankmanRun = new FlxTypedGroup();
-	add(stage.tankmanRun);
+	stage.data.tankmanLayer = new FlxTypedGroup();
+	add(stage.data.tankmanLayer);
 
 	var tankGroundFront = new BGSprite('stages/tank/tankGround', -420, -150);
 	tankGroundFront.setGraphicSize(Std.int(tankGroundFront.width * 1.15));

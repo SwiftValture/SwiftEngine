@@ -1,3 +1,5 @@
+var trainSound = null;
+var trainMoving = false;
 var phillyCityLights = null;
 var phillyTrain = null;
 var lightFadeShader = null;
@@ -46,8 +48,8 @@ function create()
 	phillyTrain.antialiasing = true;
 	add(phillyTrain);
 
-	stage.trainSound = new FlxSound().loadEmbedded(Paths.sound('train_passes'));
-	FlxG.sound.list.add(stage.trainSound);
+	trainSound = new FlxSound().loadEmbedded(Paths.sound('train_passes'));
+	FlxG.sound.list.add(trainSound);
 
 	var street = new FlxSprite(-40, streetBehind.y).loadGraphic(Paths.image('stages/philly/street'));
 	street.antialiasing = true;
@@ -56,7 +58,7 @@ function create()
 
 function update(elapsed, inCutscene)
 {
-	if (stage.trainMoving)
+	if (trainMoving)
 	{
 		trainFrameTiming += elapsed;
 
@@ -72,7 +74,7 @@ function update(elapsed, inCutscene)
 
 function beatHit(curBeat)
 {
-	if (!stage.trainMoving)
+	if (!trainMoving)
 		trainCooldown += 1;
 
 	if (curBeat % 4 == 0)
@@ -88,7 +90,7 @@ function beatHit(curBeat)
 		phillyCityLights.members[curLight].visible = true;
 	}
 
-	if (curBeat % 8 == 4 && FlxG.random.bool(30) && !stage.trainMoving && trainCooldown > 8)
+	if (curBeat % 8 == 4 && FlxG.random.bool(30) && !trainMoving && trainCooldown > 8)
 	{
 		trainCooldown = FlxG.random.int(-4, 0);
 		trainStart();
@@ -97,13 +99,13 @@ function beatHit(curBeat)
 
 function trainStart()
 {
-	stage.trainMoving = true;
-	stage.trainSound.play(true);
+	trainMoving = true;
+	trainSound.play(true);
 }
 
 function updateTrainPos()
 {
-	if (stage.trainSound.time >= 4700)
+	if (trainSound.time >= 4700)
 	{
 		startedMoving = true;
 		gf.playAnim('hairBlow');
@@ -131,8 +133,20 @@ function trainReset()
 {
 	gf.playAnim('hairFall');
 	phillyTrain.x = FlxG.width + 200;
-	stage.trainMoving = false;
+	trainMoving = false;
 	trainCars = 8;
 	trainFinishing = false;
 	startedMoving = false;
+}
+
+function onOpenSubState()
+{
+	if (trainSound != null && trainMoving)
+		trainSound.pause();
+}
+
+function onCloseSubState()
+{
+	if (trainSound != null && trainMoving)
+		trainSound.resume();
 }

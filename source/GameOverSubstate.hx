@@ -19,31 +19,25 @@ class GameOverSubstate extends MusicBeatSubstate
 
 	public function new(x:Float, y:Float)
 	{
-		var daStage = PlayState.curStage;
-		var daBf:String = '';
-		switch (daStage)
-		{
-			case 'school' | 'schoolEvil':
-				stageSuffix = '-pixel';
-				daBf = 'bf-pixel-dead';
-			default:
-				daBf = 'bf';
-		}
-
-		var daSong = PlayState.SONG.song.toLowerCase();
-
-		switch (daSong)
-		{
-			case 'stress':
-				daBf = 'bf-holding-gf-dead';
-		}
+		var daBf:String = PlayState.gameOverCharacter != null ? PlayState.gameOverCharacter : 'bf';
+		stageSuffix = PlayState.gameOverSuffix;
 
 		super();
 
 		Conductor.songPosition = 0;
 
 		bf = new Boyfriend(x, y, daBf);
+
+		if (!bf.animation.exists('firstDeath') && Character.getCharacterList().indexOf(daBf + '-dead') != -1)
+		{
+			daBf = daBf + '-dead';
+			bf = new Boyfriend(x, y, daBf);
+		}
+
 		add(bf);
+
+		trace('GameOver: character=' + daBf + ' (' + bf.curCharacter + ') suffix="' + stageSuffix + '" firstDeath=' + bf.animation.exists('firstDeath')
+			+ ' pos=' + x + '/' + y);
 
 		camFollow = new FlxObject(bf.getGraphicMidpoint().x, bf.getGraphicMidpoint().y, 1, 1);
 		add(camFollow);
@@ -59,9 +53,9 @@ class GameOverSubstate extends MusicBeatSubstate
 		var randomCensor:Array<Int> = [];
 
 		if (PreferencesMenu.getPref('censor-naughty'))
-			randomCensor = [1, 3, 8, 13, 17, 21];
+			randomCensor = PlayState.gameOverVoiceCensor;
 
-		randomGameover = FlxG.random.int(1, 26, randomCensor);
+		randomGameover = FlxG.random.int(1, PlayState.gameOverVoiceCount, randomCensor);
 	}
 
 	var playingDeathSound:Bool = false;
@@ -97,28 +91,26 @@ class GameOverSubstate extends MusicBeatSubstate
 			FlxG.camera.follow(camFollow, LOCKON, 0.01);
 		}
 
-		switch (PlayState.storyWeek)
+		if (PlayState.gameOverVoice != null)
 		{
-			case 7:
-				if (bf.animation.curAnim.name == 'firstDeath' && bf.animation.curAnim.finished && !playingDeathSound)
-				{
-					playingDeathSound = true;
+			if (bf.animation.curAnim.name == 'firstDeath' && bf.animation.curAnim.finished && !playingDeathSound)
+			{
+				playingDeathSound = true;
 
-					bf.startedDeath = true;
-					coolStartDeath(0.2);
+				bf.startedDeath = true;
+				coolStartDeath(0.2);
 
-					FlxG.sound.play(Paths.sound('jeffGameover/jeffGameover-' + randomGameover), 1, false, null, true, function()
-					{
-						if (!isEnding)
-							FlxG.sound.music.fadeIn(4, 0.2, 1);
-					});
-				}
-			default:
-				if (bf.animation.curAnim.name == 'firstDeath' && bf.animation.curAnim.finished)
+				FlxG.sound.play(Paths.sound(PlayState.gameOverVoice + randomGameover), 1, false, null, true, function()
 				{
-					bf.startedDeath = true;
-					coolStartDeath();
-				}
+					if (!isEnding)
+						FlxG.sound.music.fadeIn(4, 0.2, 1);
+				});
+			}
+		}
+		else if (bf.animation.curAnim.name == 'firstDeath' && bf.animation.curAnim.finished)
+		{
+			bf.startedDeath = true;
+			coolStartDeath();
 		}
 
 		if (FlxG.sound.music.playing)

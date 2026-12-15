@@ -21,3 +21,4 @@ char.playAnim('idle');
 char.flipX = false;
 char.healthIcon = 'bf';
 char.holdTime = 6.1;
+char.holdStyle = 'default';

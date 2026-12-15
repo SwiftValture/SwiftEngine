@@ -7,6 +7,17 @@ var wiggle;
 function create()
 {
 	stage.gfVersion = 'gf-pixel';
+
+	stage.isPixel = true;
+	stage.introSuffix = '-pixel';
+	stage.introScale = daPixelZoom;
+	stage.introSprites = ['weeb/pixelUI/ready-pixel', 'weeb/pixelUI/set-pixel', 'weeb/pixelUI/date-pixel'];
+	stage.cameraOffsetGfX = -330;
+	stage.cameraOffsetGfY = -200;
+	stage.cameraOffsetbfX = -100;
+	stage.cameraOffsetbfY = -150;
+	PlayState.gameOverCharacter = 'bf-pixel-dead';
+	PlayState.gameOverSuffix = '-pixel';
 	stage.defaultCamZoom = 1;
 
 	backspikes = new FlxSprite(-842, -180);
@@ -58,6 +69,12 @@ function update(elapsed, inCutscene)
 
 function positionCharacters(dad, gf, boyfriend, gfName)
 {
+	if (dad.curCharacter == 'senpai' || dad.curCharacter == 'senpai-angry')
+	{
+		dad.cameraOffsetX = -250;
+		dad.cameraOffsetY = -330;
+	}
+
 	var evilTrail = new FlxTrail(dad, null, 4, 24, 0.3, 0.069);
 	add(evilTrail);
 

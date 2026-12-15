@@ -15,6 +15,8 @@ class ScriptHandler
 	var scripts:Array<{name:String, interp:Interp}> = [];
 	var variables:Map<String, Dynamic> = new Map();
 
+	public var fallbackObject:Dynamic = null;
+
 	public var count(get, never):Int;
 
 	function get_count():Int
@@ -71,11 +73,16 @@ class ScriptHandler
 		try
 		{
 			var interp = new ScriptInterp();
+			if (fallbackObject != null)
+				interp.scriptObject = fallbackObject;
 
 			for (key in variables.keys())
 				interp.variables.set(key, variables.get(key));
 
 			var parser = new Parser();
+			parser.allowTypes = true;
+			parser.allowJSON = true;
+			parser.allowMetadata = true;
 			#if sys
 			var code:String = File.getContent(path);
 			#else
@@ -126,6 +133,34 @@ class ScriptHandler
 		}
 
 		return result;
+	}
+
+	public function callHandled(name:String, ?args:Array<Dynamic>):Bool
+	{
+		if (args == null)
+			args = [];
+
+		var handled:Bool = false;
+
+		for (s in scripts)
+		{
+			var func:Dynamic = s.interp.variables.get(name);
+
+			if (func == null || !Reflect.isFunction(func))
+				continue;
+
+			try
+			{
+				if (Reflect.callMethod(null, func, args) == true)
+					handled = true;
+			}
+			catch (e:Dynamic)
+			{
+				trace('HScript error in ' + s.name + ' (' + name + '): ' + e);
+			}
+		}
+
+		return handled;
 	}
 
 	public function destroy():Void

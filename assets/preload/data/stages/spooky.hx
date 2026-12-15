@@ -32,3 +32,9 @@ function lightningStrike(curBeat)
 	boyfriend.playAnim('scared', true);
 	gf.playAnim('scared', true);
 }
+
+function positionCharacters(dad, gf, boyfriend, gfName)
+{
+	if (dad.danceInterval <= 0 && dad.curCharacter == 'spooky')
+		dad.danceInterval = 1;
+}

@@ -21,7 +21,7 @@ class HealthIcon extends FlxSprite
 		normalIcon = char;
 
 		changeIcon(char);
-		antialiasing = !StringTools.startsWith(PlayState.curStage, "school");
+		antialiasing = !PlayState.pixelStage;
 		scrollFactor.set();
 	}
 

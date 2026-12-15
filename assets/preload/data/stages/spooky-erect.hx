@@ -179,3 +179,9 @@ function beatHit(curBeat)
 	if (lightningStrike && FlxG.random.bool(10) && curBeat > lightningStrikeBeat + lightningOffset)
 		lightningStrikeShit(curBeat);
 }
+
+function positionCharacters(dad, gf, boyfriend, gfName)
+{
+	if (dad.danceInterval <= 0 && dad.curCharacter == 'spooky')
+		dad.danceInterval = 1;
+}

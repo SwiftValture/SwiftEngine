@@ -4,6 +4,17 @@ function create()
 {
 	stage.gfVersion = 'gf-pixel';
 
+	stage.isPixel = true;
+	stage.introSuffix = '-pixel';
+	stage.introScale = daPixelZoom;
+	stage.introSprites = ['weeb/pixelUI/ready-pixel', 'weeb/pixelUI/set-pixel', 'weeb/pixelUI/date-pixel'];
+	stage.cameraOffsetGfX = -330;
+	stage.cameraOffsetGfY = -200;
+	stage.cameraOffsetbfX = -100;
+	stage.cameraOffsetbfY = -150;
+	PlayState.gameOverCharacter = 'bf-pixel-dead';
+	PlayState.gameOverSuffix = '-pixel';
+
 	var bgSky = new FlxSprite().loadGraphic(Paths.image('weeb/weebSky'));
 	bgSky.scrollFactor.set(0.1, 0.1);
 	add(bgSky);
@@ -66,6 +77,12 @@ function create()
 
 function positionCharacters(dad, gf, boyfriend, gfName)
 {
+	if (dad.curCharacter == 'senpai' || dad.curCharacter == 'senpai-angry')
+	{
+		dad.cameraOffsetX = -250;
+		dad.cameraOffsetY = -330;
+	}
+
 	boyfriend.x += 200;
 	boyfriend.y += 220;
 	gf.x += 180;

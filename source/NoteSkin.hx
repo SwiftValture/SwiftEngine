@@ -18,11 +18,11 @@ class NoteSkin
 
 	public function new() {}
 
-	public static function select(song:String, stage:String):Void
+	public static function select(song:String, isPixel:Bool):Void
 	{
 		var name:String = fromSongMap(song.toLowerCase());
 		if (name == null)
-			name = stage.startsWith('school') ? 'pixel' : 'default';
+			name = isPixel ? 'pixel' : 'default';
 		set(name);
 	}
 

@@ -3,40 +3,13 @@ package;
 import flixel.FlxBasic;
 import flixel.FlxG;
 import flixel.FlxSprite;
-import animate.FlxAnimate;
-import animate.FlxAnimateFrames;
 import flixel.FlxState;
 import flixel.FlxCamera;
-import flixel.addons.effects.FlxTrail;
-import flixel.addons.display.FlxTiledSprite;
-import flixel.addons.display.FlxBackdrop;
 import flixel.group.FlxGroup.FlxTypedGroup;
-import flixel.sound.FlxSound;
-import flixel.tweens.FlxEase;
-import flixel.tweens.FlxTween;
-import flixel.util.FlxAxes;
-import flixel.util.FlxGradient;
-import flixel.util.FlxTimer;
-import flixel.math.FlxPoint;
 import haxe.Json;
 import hscript.Interp;
 import hscript.Parser;
-import openfl.display.BlendMode;
-import openfl.filters.ShaderFilter;
 import openfl.utils.Assets;
-import shaderslmfao.AdjustColorShader;
-import shaderslmfao.BuildingShaders;
-import shaderslmfao.MissMeShader;
-import shaderslmfao.RainShader;
-import shaderslmfao.Vinegar;
-import shaderslmfao.GausianBlur;
-import shaderslmfao.WarpShader;
-import shaderslmfao.FishEyeShader;
-import shaderslmfao.PixelPerfectShader;
-import shaderslmfao.PixelPerfect;
-import WiggleEffect;
-import WiggleEffect.WiggleEffectType;
-import ui.PreferencesMenu;
 #if (VIDEOS_ALLOWED && !html5)
 import hxcodec.VideoSprite;
 #end
@@ -74,15 +47,16 @@ class Stage
 
 	public var foregroundSprites:FlxTypedGroup<BGSprite>;
 
-	public var trainSound:FlxSound;
-	public var trainMoving:Bool = false;
+	public var isPixel:Bool = false;
 
-	public var limo:FlxSprite;
+	public var introSprites:Array<String> = null;
+	public var introSuffix:String = '';
+	public var introScale:Float = 1;
 
-	public var tankmanRun:FlxTypedGroup<TankmenBG>;
+	public var cameraOffsetGfX:Float = -50;
+	public var cameraOffsetGfY:Float = -15;
 
-	public var rainColor:Int = 0xFF6680cc;
-	public var rainTimeScale:Float = 1.0;
+	public var data:Dynamic = {};
 
 	var interp:Interp;
 	var songName:String = '';
@@ -199,56 +173,14 @@ class Stage
 			v.set(n, p);
 		}
 
+		ScriptAPI.expose(function(n:String, val:Dynamic) v.set(n, val), state);
+
 		v.set('stage', this);
-		v.set('state', state);
 		v.set('songName', songName);
 		v.set('camGame', camGame);
 		v.set('camHUD', camHUD);
-		v.set('Shader', CustomShader);
-		v.set('CustomShader', CustomShader);
-		v.set('WiggleEffect', WiggleEffect);
-		v.set('WiggleEffectType', WiggleEffectType);
-		v.set('FlxCamera', ShaderCamera);
-		v.set('SwagCamera', SwagCamera);
 		v.set('foregroundSprites', foregroundSprites);
-		v.set('daPixelZoom', PlayState.daPixelZoom);
-		v.set('VIDEOS_ALLOWED', #if (VIDEOS_ALLOWED && !html5) true #else false #end);
-		v.set('PreferencesMenu', PreferencesMenu);
 
-		v.set('add', function(o:FlxBasic):FlxBasic
-		{
-			state.add(o);
-			return o;
-		});
-		v.set('remove', function(o:FlxBasic):FlxBasic
-		{
-			state.remove(o, true);
-			return o;
-		});
-
-		v.set('insertBefore', function(reference:FlxBasic, object:FlxBasic):FlxBasic
-		{
-			var index = state.members.indexOf(reference);
-
-			if (index == -1)
-				state.add(object);
-			else
-				state.insert(index, object);
-
-			return object;
-		});
-
-		v.set('insertAfter', function(reference:FlxBasic, object:FlxBasic):FlxBasic
-		{
-			var index = state.members.indexOf(reference);
-
-			if (index == -1)
-				state.add(object);
-			else
-				state.insert(index + 1, object);
-
-			return object;
-		});
 		v.set('setCamPos', function(x:Float, y:Float, snap:Bool = false)
 		{
 			var ps = PlayState.instance;
@@ -260,66 +192,6 @@ class Stage
 		v.set('releaseCam', function()
 		{
 			PlayState.instance.isForcedCam = false;
-		});
-		v.set('Std', ScriptStd);
-		v.set('Math', Math);
-		v.set('fpsLerp', CoolUtil.fpsLerp);
-		v.set('Reflect', Reflect);
-		v.set('Paths', Paths);
-		v.set('FlxG', FlxG);
-		v.set('FlxSprite', FlxSprite);
-		v.set('FlxAnimate', FlxAnimate);
-		v.set('FlxAnimateFrames', FlxAnimateFrames);
-		v.set('FlxTypedGroup', FlxTypedGroup);
-		v.set('FlxSound', FlxSound);
-		v.set('FlxTrail', FlxTrail);
-		v.set('FlxTiledSprite', FlxTiledSprite);
-		v.set('FlxBackdrop', FlxBackdrop);
-		v.set('FlxTween', FlxTween);
-		v.set('FlxTimer', FlxTimer);
-		v.set('PlayState', PlayState);
-		v.set('FlxPoint', {get: FlxPoint.get});
-		v.set('FlxGradient', FlxGradient);
-		v.set('BGSprite', BGSprite);
-		v.set('Character', Character);
-		v.set('Boyfriend', Boyfriend);
-		v.set('BackgroundDancer', BackgroundDancer);
-		v.set('BackgroundGirls', BackgroundGirls);
-		v.set('TankmenBG', TankmenBG);
-		v.set('ShaderFilter', ShaderFilter);
-		v.set('AdjustColorShader', AdjustColorShader);
-		v.set('FishEyeShader', FishEyeShader);
-		v.set('PixelPerfectShader', PixelPerfectShader);
-		v.set('PixelPerfect', PixelPerfect);
-		v.set('BuildingShaders', BuildingShaders);
-		v.set('RainShader', RainShader);
-		v.set('MissMeShader', MissMeShader);
-		v.set('Vinegar', Vinegar);
-		v.set('GausianBlur', GausianBlur);
-		v.set('WarpShader', WarpShader);
-		#if (VIDEOS_ALLOWED && !html5)
-		v.set('VideoSprite', VideoSprite);
-		#end
-
-		v.set('BlendMode', {
-			ADD: BlendMode.ADD,
-			MULTIPLY: BlendMode.MULTIPLY,
-			SCREEN: BlendMode.SCREEN,
-			NORMAL: BlendMode.NORMAL
-		});
-		v.set('FlxAxes', {X: FlxAxes.X, Y: FlxAxes.Y, XY: FlxAxes.XY});
-		v.set('FlxColor', {WHITE: 0xFFFFFFFF, BLACK: 0xFF000000});
-		v.set('FlxEase', {
-			cubeIn: FlxEase.cubeIn,
-			cubeOut: FlxEase.cubeOut,
-			cubeInOut: FlxEase.cubeInOut,
-			quadIn: FlxEase.quadIn,
-			quadOut: FlxEase.quadOut,
-			quadInOut: FlxEase.quadInOut,
-			sineIn: FlxEase.sineIn,
-			sineOut: FlxEase.sineOut,
-			sineInOut: FlxEase.sineInOut,
-			linear: FlxEase.linear
 		});
 	}
 
@@ -349,28 +221,6 @@ class Stage
 				trace('Stage-Script Fehler: ' + msg);
 			}
 			return null;
-		}
-	}
-
-	public function setupPicoSpeakerTankmen():Void
-	{
-		if (tankmanRun == null)
-			return;
-
-		var tempTankman:TankmenBG = new TankmenBG(20, 500, true);
-		tempTankman.strumTime = 10;
-		tempTankman.resetShit(20, 600, true);
-		tankmanRun.add(tempTankman);
-
-		for (i in 0...TankmenBG.animationNotes.length)
-		{
-			if (FlxG.random.bool(16))
-			{
-				var tankman:TankmenBG = tankmanRun.recycle(TankmenBG);
-				tankman.strumTime = TankmenBG.animationNotes[i][0];
-				tankman.resetShit(500, 200 + FlxG.random.int(50, 100), TankmenBG.animationNotes[i][1] < 2);
-				tankmanRun.add(tankman);
-			}
 		}
 	}
 
@@ -489,22 +339,5 @@ class Stage
 		});
 
 		callScript('beatHit', [curBeat]);
-	}
-
-	public function moveTank(inCutscene:Bool = false):Void
-	{
-		callScript('moveTank', [inCutscene]);
-	}
-
-	public function pauseTrainSound():Void
-	{
-		if (trainSound != null && trainMoving)
-			trainSound.pause();
-	}
-
-	public function resumeTrainSound():Void
-	{
-		if (trainSound != null && trainMoving)
-			trainSound.resume();
 	}
 }

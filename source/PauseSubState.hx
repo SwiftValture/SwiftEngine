@@ -158,7 +158,6 @@ class PauseSubState extends MusicBeatSubstate
 					close();
 					playState.skipCurrent();
 				case "Resume":
-					playState.resumeTrainSound();
 					close();
 				case "EASY" | 'NORMAL' | "HARD":
 					var newDiff:String = daSelected.toLowerCase();

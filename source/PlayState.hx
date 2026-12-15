@@ -29,6 +29,12 @@ using StringTools;
 class PlayState extends MusicBeatState
 {
 	public static var curStage:String = '';
+	public static var pixelStage:Bool = false;
+	public static var gameOverCharacter:String = null;
+	public static var gameOverSuffix:String = '';
+	public static var gameOverVoice:String = null;
+	public static var gameOverVoiceCount:Int = 26;
+	public static var gameOverVoiceCensor:Array<Int> = [];
 	public static var SONG:SwagSong;
 	public static var isStoryMode:Bool = false;
 	public static var storyWeek:Int = 0;
@@ -110,8 +116,6 @@ class PlayState extends MusicBeatState
 
 	public var skipCountdown:Bool = false;
 
-	var dialogue:Array<String> = ['blah blah blah', 'coolswag'];
-
 	public static var seenCutscene:Bool = false;
 
 	public var comboGroup:ComboGroup;
@@ -125,9 +129,6 @@ class PlayState extends MusicBeatState
 
 	static inline var HOLD_DROP_EXTRA_DAMAGE:Float = 0.05;
 	static inline var HOLD_RELEASE_GRACE:Float = 80;
-
-	var gfCutsceneLayer:FlxGroup;
-	var bfTankCutsceneLayer:FlxGroup;
 
 	var songScore:Int = 0;
 	var scoreTxt:FlxText;
@@ -248,32 +249,12 @@ class PlayState extends MusicBeatState
 		camEvents.sort(function(a, b) return Std.int(a.time - b.time));
 		camEventIdx = -1;
 
-		switch (SONG.song.toLowerCase())
-		{
-			case 'tutorial':
-				dialogue = ["Hey you're pretty cute.", 'Use the arrow keys to keep up \nwith me singing.'];
-			case 'bopeebo':
-				dialogue = [
-					'HEY!',
-					"You think you can just sing\nwith my daughter like that?",
-					"If you want to date her...",
-					"You're going to have to go \nthrough ME first!"
-				];
-			case 'fresh':
-				dialogue = ["Not too shabby boy.", ""];
-			case 'dadbattle':
-				dialogue = [
-					"gah you think you're hot stuff?",
-					"If you can beat me here...",
-					"Only then I will even CONSIDER letting you\ndate my daughter!"
-				];
-			case 'senpai':
-				dialogue = CoolUtil.coolTextFile(Paths.txt('senpai/senpaiDialogue'));
-			case 'roses':
-				dialogue = CoolUtil.coolTextFile(Paths.txt('roses/rosesDialogue'));
-			case 'thorns':
-				dialogue = CoolUtil.coolTextFile(Paths.txt('thorns/thornsDialogue')); // ss
-		}
+		gameOverCharacter = null;
+		gameOverSuffix = '';
+		gameOverVoice = null;
+		gameOverVoiceCount = 26;
+		gameOverVoiceCensor = [];
+		windyCombo = false;
 
 		stage = new Stage(this);
 		stage.camGame = camGame;
@@ -281,8 +262,9 @@ class PlayState extends MusicBeatState
 		stage.build(SONG.song);
 
 		curStage = stage.curStage;
-		NoteSkin.select(SONG.song, curStage);
-		isPixelStage = curStage.startsWith('school');
+		isPixelStage = stage.isPixel;
+		pixelStage = isPixelStage;
+		NoteSkin.select(SONG.song, isPixelStage);
 		defaultCamZoom = stage.defaultCamZoom;
 		cameraZoomTarget.zoom = defaultCamZoom;
 
@@ -290,12 +272,6 @@ class PlayState extends MusicBeatState
 
 		gf = new Character(400, 130, gfVersion);
 		gf.scrollFactor.set(0.95, 0.95);
-
-		switch (gfVersion)
-		{
-			case 'pico-speaker':
-				stage.setupPicoSpeakerTankmen();
-		}
 
 		dad = new Character(100, 100, SONG.player2);
 
@@ -311,25 +287,12 @@ class PlayState extends MusicBeatState
 
 		placeChar(gf, 'gf');
 
-		gfCutsceneLayer = new FlxGroup();
-		add(gfCutsceneLayer);
-
-		bfTankCutsceneLayer = new FlxGroup();
-		add(bfTankCutsceneLayer);
-
-		if (stage.limo != null)
-			add(stage.limo);
-
 		placeChar(dad, 'dad');
 		placeChar(boyfriend, 'boyfriend');
 
 		stage.finishSetup(gf, dad, boyfriend);
 
 		add(stage.foregroundSprites);
-
-		var doof:DialogueBox = new DialogueBox(false, dialogue);
-		doof.scrollFactor.set();
-		doof.finishThing = startCountdown;
 
 		Conductor.songPosition = -5000;
 
@@ -430,7 +393,6 @@ class PlayState extends MusicBeatState
 			iconP1,
 			iconP2,
 			scoreTxt,
-			doof,
 			vwooshNotes,
 			vwooshTrails
 		])
@@ -441,49 +403,8 @@ class PlayState extends MusicBeatState
 		if (!seenCutscene && startOffset <= 0)
 		{
 			seenCutscene = true;
-
-			switch (curSong.toLowerCase())
-			{
-				case "winter-horrorland":
-					var blackScreen:FlxSprite = new FlxSprite(0, 0).makeGraphic(Std.int(FlxG.width * 2), Std.int(FlxG.height * 2), FlxColor.BLACK);
-					add(blackScreen);
-					blackScreen.scrollFactor.set();
-					camHUD.visible = false;
-
-					new FlxTimer().start(0.1, function(tmr:FlxTimer)
-					{
-						remove(blackScreen);
-						FlxG.sound.play(Paths.sound('Lights_Turn_On'));
-						camFollow.y = -2050;
-						camFollow.x += 200;
-						FlxG.camera.focusOn(camFollow.getPosition());
-						FlxG.camera.zoom = 1.5;
-
-						new FlxTimer().start(0.8, function(tmr:FlxTimer)
-						{
-							camHUD.visible = true;
-							remove(blackScreen);
-							FlxTween.tween(FlxG.camera, {zoom: defaultCamZoom}, 2.5, {
-								ease: FlxEase.quadInOut,
-								onComplete: function(twn:FlxTween)
-								{
-									startCountdown();
-								}
-							});
-						});
-					});
-				case 'senpai' | 'roses' | 'thorns':
-					schoolIntro(doof);
-				case 'ugh':
-					videoIntro('music/ughCutscene.mp4', true);
-				case 'stress':
-					videoIntro('music/stressCutscene.mp4');
-				case 'guns':
-					videoIntro('music/gunsCutscene.mp4');
-
-				default:
-					startCountdown();
-			}
+			if (!scripts.callHandled('onIntro'))
+				startCountdown();
 		}
 		else
 			startCountdown();
@@ -639,8 +560,23 @@ class PlayState extends MusicBeatState
 
 	function loadSongEvents()
 	{
+		ScriptAPI.expose(scripts.set, this);
+		scripts.set('startCountdown', startCountdown);
+		scripts.set('playVideo', playVideo);
+		scripts.set('createDialogue', createDialogue);
+		scripts.set('playDialogue', playDialogue);
+		scripts.set('setSkip', setSkip);
+		scripts.set('setInCutscene', function(value:Bool)
+		{
+			inCutscene = value;
+		});
+		scripts.set('camFollow', camFollow);
+		scripts.set('camPos', camPos);
+		scripts.set('stage', stage);
+		scripts.set('curStage', curStage);
+		scripts.set('songName', SONG.song.toLowerCase());
+		scripts.set('isStoryMode', isStoryMode);
 		scripts.set('FlxG', FlxG);
-		scripts.set('windyCombo', windyCombo);
 		scripts.set('FlxTween', FlxTween);
 		scripts.set('FlxEase', FlxEase);
 		scripts.set('FlxMath', FlxMath);
@@ -780,13 +716,7 @@ class PlayState extends MusicBeatState
 		return minutes + ":" + StringTools.lpad(Std.string(seconds), "0", 2);
 	}
 
-	public function resumeTrainSound():Void
-	{
-		if (stage != null)
-			stage.resumeTrainSound();
-	}
-
-	function videoIntro(path:String, zoomIn:Bool = false)
+	public function playVideo(path:String, zoomIn:Bool = false)
 	{
 		inCutscene = true;
 
@@ -835,130 +765,26 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	function schoolIntro(?dialogueBox:DialogueBox):Void
+	public function createDialogue(lines:Array<String>):DialogueBox
 	{
-		var songName:String = SONG.song.toLowerCase();
+		var box:DialogueBox = new DialogueBox(false, lines);
+		box.scrollFactor.set();
+		box.cameras = [camHUD];
+		box.finishThing = startCountdown;
+		return box;
+	}
 
-		var black:FlxSprite = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, FlxColor.BLACK);
-		black.scrollFactor.set();
-		add(black);
-
-		var red:FlxSprite = new FlxSprite(-100, -100).makeGraphic(FlxG.width * 2, FlxG.height * 2, 0xFFff1b31);
-		red.scrollFactor.set();
-
-		var senpaiEvil:FlxSprite = new FlxSprite();
-		senpaiEvil.frames = Paths.getSparrowAtlas('weeb/senpaiCrazy');
-		senpaiEvil.animation.addByPrefix('idle', 'Senpai Pre Explosion', 24, false);
-		senpaiEvil.setGraphicSize(Std.int(senpaiEvil.width * daPixelZoom));
-		senpaiEvil.scrollFactor.set();
-		senpaiEvil.updateHitbox();
-		senpaiEvil.screenCenter();
-		senpaiEvil.x += senpaiEvil.width / 5;
-
-		camFollow.setPosition(camPos.x, camPos.y);
-
-		if (songName == 'roses' || songName == 'thorns')
-		{
-			remove(black);
-
-			if (songName == 'thorns')
-			{
-				add(red);
-				camHUD.visible = false;
-			}
-			else
-				FlxG.sound.play(Paths.sound('ANGRY'));
-		}
-
-		var introDone:Bool = false;
-		var dieSound:FlxSound = null;
-		var timers:Array<FlxTimer> = [];
-
-		var finishIntro:Bool->Void = function(skipped:Bool)
-		{
-			if (introDone)
-				return;
-			introDone = true;
-			skipKind = null;
-			skipAction = null;
-
-			if (skipped)
-			{
-				for (t in timers)
-					t.cancel();
-				if (dieSound != null)
-					dieSound.stop();
-				FlxG.camera.stopFX();
-			}
-
-			remove(black);
-			remove(red);
-			remove(senpaiEvil);
-			camHUD.visible = true;
-
-			if (dialogueBox != null)
-			{
-				inCutscene = true;
-				showDialogue(dialogueBox);
-			}
-			else
-				startCountdown();
-		};
-
+	public function playDialogue(boxOrLines:Dynamic):Void
+	{
+		var box:DialogueBox = Std.isOfType(boxOrLines, DialogueBox) ? cast boxOrLines : createDialogue(cast boxOrLines);
 		inCutscene = true;
-		skipKind = "Cutscene";
-		skipAction = function() finishIntro(true);
+		showDialogue(box);
+	}
 
-		timers.push(new FlxTimer().start(0.3, function(tmr:FlxTimer)
-		{
-			black.alpha -= 0.15;
-
-			if (black.alpha > 0)
-			{
-				tmr.reset(0.3);
-				return;
-			}
-
-			remove(black);
-
-			if (songName == 'thorns')
-			{
-				add(senpaiEvil);
-				senpaiEvil.alpha = 0;
-
-				timers.push(new FlxTimer().start(0.3, function(swagTimer:FlxTimer)
-				{
-					senpaiEvil.alpha += 0.15;
-
-					if (senpaiEvil.alpha < 1)
-					{
-						swagTimer.reset();
-						return;
-					}
-
-					senpaiEvil.animation.play('idle');
-					dieSound = FlxG.sound.play(Paths.sound('Senpai_Dies'), 1, false, null, true, function()
-					{
-						if (introDone)
-							return;
-						remove(senpaiEvil);
-						remove(red);
-						FlxG.camera.fade(FlxColor.WHITE, 0.01, true, function()
-						{
-							finishIntro(false);
-						}, true);
-					});
-
-					timers.push(new FlxTimer().start(3.2, function(deadTime:FlxTimer)
-					{
-						if (!introDone)
-							FlxG.camera.fade(FlxColor.WHITE, 1.6, false);
-					}));
-				}));
-			}
-			else
-				finishIntro(false);
-		}));
+	public function setSkip(kind:String, fn:Void->Void):Void
+	{
+		skipKind = kind;
+		skipAction = fn;
 	}
 
 	var startTimer:FlxTimer = new FlxTimer();
@@ -997,10 +823,6 @@ class PlayState extends MusicBeatState
 			{
 				if (!dad.animation.curAnim.name.startsWith("sing"))
 					dad.dance();
-			}
-			else if (dad.danceInterval <= 0 && dad.curCharacter == 'spooky' && !dad.animation.curAnim.name.startsWith("sing"))
-			{
-				dad.dance();
 			}
 		}
 	}
@@ -1047,11 +869,9 @@ class PlayState extends MusicBeatState
 			var introSprPaths:Array<String> = ["game/hud/intro/ready", "game/hud/intro/set", "game/hud/intro/go"];
 			var altSuffix:String = "";
 
-			if (curStage.startsWith("school"))
-			{
-				altSuffix = '-pixel';
-				introSprPaths = ['weeb/pixelUI/ready-pixel', 'weeb/pixelUI/set-pixel', 'weeb/pixelUI/date-pixel'];
-			}
+			if (stage.introSprites != null && stage.introSprites.length >= 3)
+				introSprPaths = stage.introSprites;
+			altSuffix = stage.introSuffix;
 
 			var introSndPaths:Array<String> = [
 				"intro3" + altSuffix, "intro2" + altSuffix,
@@ -1070,17 +890,10 @@ class PlayState extends MusicBeatState
 	{
 		var spr:FlxSprite = new FlxSprite().loadGraphic(Paths.image(path));
 		spr.scrollFactor.set();
-		if (curStage.startsWith("school"))
-		{
-			spr.antialiasing = false;
-		}
-		else
-		{
-			spr.antialiasing = true;
-		}
+		spr.antialiasing = !stage.isPixel;
 
-		if (curStage.startsWith('school'))
-			spr.setGraphicSize(Std.int(spr.width * daPixelZoom));
+		if (stage.introScale != 1)
+			spr.setGraphicSize(Std.int(spr.width * stage.introScale));
 
 		spr.updateHitbox();
 		spr.screenCenter();
@@ -1633,8 +1446,6 @@ class PlayState extends MusicBeatState
 			persistentDraw = true;
 			paused = true;
 
-			stage.pauseTrainSound();
-
 			if (FlxG.random.bool(0.1))
 			{
 				FlxG.switchState(new GitarooPause());
@@ -2155,27 +1966,16 @@ class PlayState extends MusicBeatState
 				vocals.stop();
 				playerVocals.stop();
 
-				if (SONG.song.toLowerCase() == 'eggnog')
+				var nextSong:Void->Void = function()
 				{
-					var blackShit:FlxSprite = new FlxSprite(-FlxG.width * FlxG.camera.zoom,
-						-FlxG.height * FlxG.camera.zoom).makeGraphic(FlxG.width * 3, FlxG.height * 3, FlxColor.BLACK);
-					blackShit.scrollFactor.set();
-					add(blackShit);
-					camHUD.visible = false;
-					inCutscene = true;
-
-					FlxG.sound.play(Paths.sound('Lights_Shut_off'), function()
-					{
-						SONG = Song.loadFromJson(storyPlaylist[0].toLowerCase() + diffSuffix, storyPlaylist[0]);
-						LoadingState.loadAndSwitchState(new PlayState());
-					});
-				}
-				else
-				{
-					prevCamFollow = camFollow;
-
 					SONG = Song.loadFromJson(storyPlaylist[0].toLowerCase() + diffSuffix, storyPlaylist[0]);
 					LoadingState.loadAndSwitchState(new PlayState());
+				};
+
+				if (!scripts.callHandled('onNextSong', [nextSong]))
+				{
+					prevCamFollow = camFollow;
+					nextSong();
 				}
 			}
 		}
@@ -2323,16 +2123,7 @@ class PlayState extends MusicBeatState
 
 			gf.getMidpoint(tmpMid);
 
-			if (curStage.startsWith('school'))
-			{
-				return out.set(tmpMid.x - 330, tmpMid.y - 200);
-			}
-			else if (stage.gfVersion == 'gf-car')
-			{
-				return out.set(tmpMid.x, tmpMid.y - 350);
-			}
-
-			return out.set(tmpMid.x - 50, tmpMid.y - 15);
+			return out.set(tmpMid.x + stage.cameraOffsetGfX + gf.cameraOffsetX, tmpMid.y + stage.cameraOffsetGfY + gf.cameraOffsetY);
 		}
 
 		if (target == 0)
@@ -2342,17 +2133,8 @@ class PlayState extends MusicBeatState
 
 			dad.getMidpoint(tmpMid);
 
-			var dx:Float = tmpMid.x + 150 + cameraOffsetDadX;
-			var dy:Float = tmpMid.y - 100 + cameraOffsetDadY;
-
-			switch (dad.curCharacter)
-			{
-				case 'mom':
-					dy = tmpMid.y;
-				case 'senpai' | 'senpai-angry':
-					dy = tmpMid.y - 430;
-					dx = tmpMid.x - 100;
-			}
+			var dx:Float = tmpMid.x + 150 + cameraOffsetDadX + dad.cameraOffsetX;
+			var dy:Float = tmpMid.y - 100 + cameraOffsetDadY + dad.cameraOffsetY;
 
 			return out.set(dx, dy);
 		}
@@ -2362,19 +2144,8 @@ class PlayState extends MusicBeatState
 
 		boyfriend.getMidpoint(tmpMid);
 
-		var bx:Float = tmpMid.x - 100 + cameraOffsetbfX;
-		var by:Float = tmpMid.y - 100 + cameraOffsetbfY;
-
-		switch (curStage)
-		{
-			case 'limo':
-				bx = tmpMid.x - 300;
-			case 'mall':
-				by = tmpMid.y - 200;
-			case 'school' | 'schoolEvil':
-				bx = tmpMid.x - 200;
-				by = tmpMid.y - 250;
-		}
+		var bx:Float = tmpMid.x - 100 + cameraOffsetbfX + boyfriend.cameraOffsetX;
+		var by:Float = tmpMid.y - 100 + cameraOffsetbfY + boyfriend.cameraOffsetY;
 
 		return out.set(bx, by);
 	}
@@ -2496,49 +2267,23 @@ class PlayState extends MusicBeatState
 		if (force)
 			isForcedCam = true;
 
-		var targetX:Float;
-		var targetY:Float;
-
-		switch (target.toLowerCase())
+		var id:Int = switch (target.toLowerCase())
 		{
-			case 'dad':
-				targetX = dad.getMidpoint().x + 150 + cameraOffsetDadX;
-				targetY = dad.getMidpoint().y - 100 + cameraOffsetDadY;
-
-				switch (dad.curCharacter)
-				{
-					case 'mom':
-						targetY = dad.getMidpoint().y;
-
-					case 'senpai' | 'senpai-angry':
-						targetX = dad.getMidpoint().x - 100;
-						targetY = dad.getMidpoint().y - 430;
-				}
-
-			case 'boyfriend' | 'bf':
-				targetX = boyfriend.getMidpoint().x - 100 + cameraOffsetbfX;
-				targetY = boyfriend.getMidpoint().y - 100 + cameraOffsetbfY;
-
-				switch (curStage)
-				{
-					case 'limo':
-						targetX = boyfriend.getMidpoint().x - 300;
-
-					case 'mall':
-						targetY = boyfriend.getMidpoint().y - 200;
-
-					case 'school' | 'schoolEvil':
-						targetX = boyfriend.getMidpoint().x - 200;
-						targetY = boyfriend.getMidpoint().y - 200;
-				}
-
-			case 'gf':
-				targetX = gf.getMidpoint().x;
-				targetY = gf.getMidpoint().y;
-
-			default:
-				return;
+			case 'dad': 0;
+			case 'boyfriend' | 'bf': 1;
+			case 'gf': 2;
+			default: -1;
 		}
+
+		if (id < 0)
+			return;
+
+		var cp:FlxPoint = getCamPoint(id, camPointTmp);
+		if (cp == null)
+			return;
+
+		var targetX:Float = cp.x;
+		var targetY:Float = cp.y;
 
 		FlxTween.cancelTweensOf(camFollow);
 
@@ -2630,7 +2375,7 @@ class PlayState extends MusicBeatState
 
 	function playSing(char:Character, anim:String, note:Note):Void
 	{
-		if (note.isSustainNote)
+		if (note.isSustainNote && !char.isLegacyHold())
 			return;
 
 		char.playAnim(anim, true);
@@ -2764,8 +2509,6 @@ class PlayState extends MusicBeatState
 			vocals.volume = 1;
 			playerVocals.volume = 1;
 
-			stage.rainTimeScale += 0.7;
-
 			if (!note.isSustainNote)
 			{
 				note.kill();
@@ -2793,8 +2536,6 @@ class PlayState extends MusicBeatState
 			if (!note.isSustainNote && note.sustainLength > 0)
 				holdCovers.noteHit(false, note.noteData, note.strumTime, note.sustainLength, coverStyle);
 		}
-
-		stage.rainTimeScale += 0.7;
 
 		var altAnim:String = "";
 
@@ -2827,6 +2568,7 @@ class PlayState extends MusicBeatState
 		}
 
 		scripts.call('onOpponentHit', [note]);
+		stage.noteHit(note, false);
 	}
 
 	override function stepHit()
