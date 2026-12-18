@@ -2,6 +2,7 @@ package shaderslmfao;
 
 import flixel.FlxCamera;
 import flixel.FlxSprite;
+import graphics.ShaderCamera;
 
 class PixelPerfect
 {

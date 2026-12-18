@@ -1,3 +1,5 @@
+// var pixelSize = 2;
+// var pixelShader = null;
 function onIntro()
 {
 	if (songName != 'senpai' && songName != 'roses' && songName != 'thorns')
@@ -122,3 +124,21 @@ function onIntro()
 
 	return true;
 }
+/*
+	function create()
+	{
+	if (stage == null || !stage.isPixel)
+		return;
+
+	pixelShader = PixelPerfect.camera(camHUD, pixelSize);
+	camHUD.pixelPerfectRender = true;
+	}
+
+	function update(elapsed)
+	{
+	if (pixelShader == null)
+		return;
+
+	pixelShader.uPixelSize.value = [pixelSize * camHUD.zoom];
+	}
+ */

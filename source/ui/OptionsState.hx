@@ -7,6 +7,12 @@ import flixel.addons.transition.FlxTransitionableState;
 import flixel.group.FlxGroup;
 import flixel.util.FlxSignal;
 import flixel.FlxState;
+import input.Controls;
+import states.MainMenuState;
+import states.MusicBeatState;
+import backend.NGio;
+import backend.Options;
+import input.PlayerSettings;
 
 class OptionsState extends MusicBeatState
 {

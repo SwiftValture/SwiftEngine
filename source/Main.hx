@@ -8,6 +8,10 @@ import openfl.display.Sprite;
 import openfl.events.Event;
 import openfl.events.KeyboardEvent;
 import openfl.ui.Keyboard;
+import ui.FunkinSoundTray;
+import backend.ModManager;
+import ui.PerformanceCounter;
+import states.TitleState;
 
 class Main extends Sprite
 {

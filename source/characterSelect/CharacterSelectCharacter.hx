@@ -7,6 +7,8 @@ import flixel.FlxSprite;
 import flixel.tweens.FlxEase;
 import flixel.tweens.FlxTween;
 import flixel.util.FlxTimer;
+import song.Conductor;
+import scripting.ScriptHandler;
 
 class CharacterSelectCharacter extends FlxAnimate
 {

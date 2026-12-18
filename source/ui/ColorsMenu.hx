@@ -5,6 +5,7 @@ import flixel.addons.effects.chainable.FlxEffectSprite;
 import flixel.addons.effects.chainable.FlxOutlineEffect;
 import flixel.group.FlxGroup.FlxTypedGroup;
 import flixel.util.FlxColor;
+import gameplay.Note;
 
 class ColorsMenu extends ui.OptionsState.Page
 {

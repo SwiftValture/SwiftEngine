@@ -6,6 +6,10 @@ import flixel.FlxSprite;
 import ui.OptionsState.OptionsMenu;
 import ui.OptionsState.Page;
 import ui.OptionsState.PageName;
+import input.Controls;
+import substates.MusicBeatSubstate;
+import backend.Options;
+import graphics.ShaderCamera;
 
 class OptionsSubState extends MusicBeatSubstate
 {

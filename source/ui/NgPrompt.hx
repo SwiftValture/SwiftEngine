@@ -1,6 +1,6 @@
 package ui;
 
-import NGio;
+import backend.NGio;
 import ui.Prompt;
 
 class NgPrompt extends Prompt

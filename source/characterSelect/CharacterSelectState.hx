@@ -14,6 +14,10 @@ import haxe.Json;
 import openfl.filters.ShaderFilter;
 import openfl.utils.Assets as OpenFlAssets;
 import shaderslmfao.BlueFadeShader;
+import song.Conductor;
+import states.FreeplayState;
+import backend.ModManager;
+import states.MusicBeatState;
 #if sys
 import sys.FileSystem;
 import sys.io.File;

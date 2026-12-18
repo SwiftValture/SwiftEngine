@@ -9,6 +9,8 @@ import flixel.util.FlxColor;
 import flixel.math.FlxMath;
 import ui.AtlasText.AtlasFont;
 import ui.TextMenuList.TextMenuItem;
+import Main;
+import graphics.SwagCamera;
 
 class PreferencesMenu extends ui.OptionsState.Page
 {

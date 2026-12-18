@@ -6,6 +6,7 @@ import flixel.FlxSprite;
 import flixel.effects.FlxFlicker;
 import flixel.group.FlxGroup;
 import flixel.util.FlxSignal;
+import input.PlayerSettings;
 
 class MenuTypedList<T:MenuItem> extends FlxTypedGroup<T>
 {

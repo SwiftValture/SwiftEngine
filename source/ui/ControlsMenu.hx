@@ -1,6 +1,6 @@
 package ui;
 
-import Controls;
+import input.Controls;
 import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxObject;
@@ -12,6 +12,9 @@ import flixel.input.keyboard.FlxKey;
 import ui.AtlasText;
 import ui.MenuList;
 import ui.TextMenuList;
+import input.InputFormatter;
+import input.PlayerSettings;
+import graphics.ShaderCamera;
 
 class ControlsMenu extends ui.OptionsState.Page
 {

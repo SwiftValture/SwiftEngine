@@ -3,6 +3,7 @@ var school;
 var backspike;
 var street;
 var wiggle;
+var colorShader = null;
 
 function create()
 {
@@ -60,6 +61,12 @@ function create()
 
 	for (i in [backspikes, school, backspike, street])
 		i.shader = wiggle.shader;
+
+	colorShader = new AdjustColorShader();
+	colorShader.hue.value = [-15];
+	colorShader.saturation.value = [-5];
+	colorShader.contrast.value = [0];
+	colorShader.brightness.value = [-20];
 }
 
 function update(elapsed, inCutscene)
@@ -85,4 +92,11 @@ function positionCharacters(dad, gf, boyfriend, gfName)
 
 	stage.cameraOffsetbfX = -150;
 	stage.cameraOffsetbfY = -150;
+}
+
+function finishSetup(gf, dad, boyfriend)
+{
+	gf.shader = colorShader;
+	dad.shader = colorShader;
+	boyfriend.shader = colorShader;
 }
