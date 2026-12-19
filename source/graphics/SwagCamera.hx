@@ -4,31 +4,27 @@ import flixel.FlxCamera;
 import flixel.FlxG;
 import flixel.FlxSprite;
 import flixel.math.FlxMath;
+import flixel.math.FlxMatrix;
 import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
-import flixel.math.FlxMatrix;
 import openfl.filters.BitmapFilter;
 
+/**
+ * Kamera mit ein paar Performance-Anpassungen.
+ *
+ * Rotation (scrollAngle), shakeMatrixFix und die dazugehoerigen Hilfsfelder
+ * (__angleMatrix, __rotatedBounds, _sin/_cosScrollAngle, ...) stecken im
+ * FunkinCrew-flixel-Fork bereits in FlxCamera und werden hier nur benutzt.
+ */
 class SwagCamera extends ShaderCamera
 {
 	var lerpElapsed:Float = 1 / 60;
 
-	public var shakeMatrixFix:Bool = true;
-	public var scrollAngle(default, set):Float = 0;
-
-	@:noCompletion var _sinScrollAngle = 0.0;
-	@:noCompletion var _cosScrollAngle = 1.0;
-	@:noCompletion final __angleMatrix = new FlxMatrix();
-	@:noCompletion final __rotatedBounds = new FlxRect();
-	@:noCompletion var _fxShakeXOffset:Float = 0;
-	@:noCompletion var _fxShakeYOffset:Float = 0;
 	@:noCompletion final __lastCanvasMatrix = new FlxMatrix();
 	@:noCompletion var __lastCanvasMatrixValid:Bool = false;
 
-	override function set_followLerp(Value:Float):Float
-	{
-		return followLerp = FlxMath.bound(Value, 0, 1);
-	}
+	@:noCompletion var __lastFlashSpriteFilters:Array<BitmapFilter> = [];
+	@:noCompletion var __lastFlashSpriteFiltersLength:Int = -1;
 
 	override public function update(elapsed:Float):Void
 	{
@@ -36,38 +32,13 @@ class SwagCamera extends ShaderCamera
 		super.update(elapsed);
 	}
 
-	@:noCompletion inline function __update__trig()
-	{
-		final radians = mod(scrollAngle, 360) * flixel.math.FlxAngle.TO_RAD;
-		_sinScrollAngle = Math.sin(radians);
-		_cosScrollAngle = Math.cos(radians);
-	}
-
-	public static inline function mod(a:Float, b:Float):Float
-	{
-		b = Math.abs(b);
-		return a - b * Math.floor(a / b);
-	}
-
-	function set_scrollAngle(NewAngle:Float):Float
-	{
-		if (scrollAngle != NewAngle)
-		{
-			scrollAngle = NewAngle;
-			__update__trig();
-		}
-
-		return NewAngle;
-	}
-
-	@:noCompletion function __get__bounds():FlxRect
+	/**
+	 * Wie im Fork, aber ohne getRotatedBounds, wenn die Kamera nicht rotiert ist.
+	 */
+	@:noCompletion override function __get__bounds():FlxRect
 	{
 		__rotatedBounds.set(viewMarginLeft, viewMarginTop, viewWidth, viewHeight);
-		return __get__rotated__bounds();
-	}
 
-	@:noCompletion extern inline function __get__rotated__bounds():FlxRect
-	{
 		if (_sinScrollAngle == 0 && _cosScrollAngle == 1)
 			return __rotatedBounds;
 
@@ -111,40 +82,29 @@ class SwagCamera extends ShaderCamera
 		return true;
 	}
 
-	@:noCompletion var __lastFlashSpriteFilters:Array<BitmapFilter> = [];
-	@:noCompletion var __lastFlashSpriteFiltersLength:Int = -1;
-
+	/**
+	 * Setzt die Canvas-Matrix nur, wenn sie sich wirklich geaendert hat.
+	 * Die Matrix selbst kommt aus dem Fork (__get__rotated__matrix).
+	 */
 	@:noCompletion function __apply__rotated__matrix():Void
 	{
-		__angleMatrix.identity();
-		__angleMatrix.translate(-width * 0.5, -height * 0.5);
-
-		if (shakeMatrixFix)
-			__angleMatrix.translate(_fxShakeXOffset, _fxShakeYOffset);
-
-		__angleMatrix.scale(scaleX, scaleY);
-
-		if (!(_sinScrollAngle == 0 && _cosScrollAngle == 1))
-			__angleMatrix.rotateWithTrig(_cosScrollAngle, _sinScrollAngle);
-
-		__angleMatrix.translate(width * 0.5, height * 0.5);
-		__angleMatrix.scale(FlxG.scaleMode.scale.x, FlxG.scaleMode.scale.y);
+		final m = __get__rotated__matrix();
 
 		if (!__lastCanvasMatrixValid
-			|| __lastCanvasMatrix.a != __angleMatrix.a
-			|| __lastCanvasMatrix.b != __angleMatrix.b
-			|| __lastCanvasMatrix.c != __angleMatrix.c
-			|| __lastCanvasMatrix.d != __angleMatrix.d
-			|| __lastCanvasMatrix.tx != __angleMatrix.tx
-			|| __lastCanvasMatrix.ty != __angleMatrix.ty)
+			|| __lastCanvasMatrix.a != m.a
+			|| __lastCanvasMatrix.b != m.b
+			|| __lastCanvasMatrix.c != m.c
+			|| __lastCanvasMatrix.d != m.d
+			|| __lastCanvasMatrix.tx != m.tx
+			|| __lastCanvasMatrix.ty != m.ty)
 		{
-			canvas.transform.matrix = __angleMatrix;
-			__lastCanvasMatrix.copyFrom(__angleMatrix);
+			canvas.transform.matrix = m;
+			__lastCanvasMatrix.copyFrom(m);
 			__lastCanvasMatrixValid = true;
 		}
 	}
 
-	override public function render():Void
+	override function render():Void
 	{
 		__applyFlashSpriteFilters();
 
@@ -160,7 +120,7 @@ class SwagCamera extends ShaderCamera
 		}
 	}
 
-	override public function updateFollow():Void
+	override function updateFollow():Void
 	{
 		if (deadzone == null)
 		{

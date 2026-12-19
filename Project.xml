@@ -77,7 +77,6 @@
 	<haxelib name="flixel-animate" />
 	<haxelib name="flixel-ui" />
 	<haxelib name="faxe" if='switch' />
-	<haxelib name="polymod" />
 	<haxelib name="hxCodec" if="cpp" />
 	<haxelib name="hxcpp-debug-server" if="desktop debug" />
 
