@@ -21,6 +21,14 @@ class PlayerSettings
 
 	public var controls(default, null):Controls;
 
+	static function dbg(msg:String)
+	{
+		#if sys
+		sys.io.File.saveContent('controls_debug.txt',
+			(sys.FileSystem.exists('controls_debug.txt') ? sys.io.File.getContent('controls_debug.txt') : '') + msg + '\n');
+		#end
+	}
+
 	function new(id)
 	{
 		this.id = id;
@@ -33,6 +41,7 @@ class PlayerSettings
 
 		var useDefault = true;
 		var controlData = FlxG.save.data.controls;
+		//dbg('LOAD id=$id controls=' + (controlData == null ? 'NULL' : haxe.Json.stringify(controlData)) + ' bound=' + FlxG.save.isBound);
 		if (controlData != null)
 		{
 			var keyData:Dynamic = null;
@@ -78,6 +87,8 @@ class PlayerSettings
 
 	public function saveControls()
 	{
+		//dbg('SAVE called id=$id');
+
 		if (FlxG.save.data.controls == null)
 			FlxG.save.data.controls = {};
 

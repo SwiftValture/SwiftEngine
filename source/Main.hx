@@ -87,11 +87,12 @@ class Main extends Sprite
 		fpsCounter = new PerformanceCounter(5, 5);
 		#end
 
+		FlxG.save.bind("SwiftEngine");
+
 		var game = new FlxGame(gameWidth, gameHeight, initialState, #if (flixel < "5.0.0") zoom, #end framerate, framerate, skipSplash, startFullscreen);
 		@:privateAccess game._customSoundTray = FunkinSoundTray;
 		addChild(game);
 
-		FlxG.save.bind("SwiftEngine");
 		lime.app.Application.current.onExit.add(function(_) FunkinSoundTray.flushVolumeSettings());
 
 		if (FlxG.save.data.volume != null)

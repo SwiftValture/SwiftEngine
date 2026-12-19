@@ -26,6 +26,7 @@ class FunkinSoundTray extends FlxSoundTray
 		removeChildren();
 
 		var bg = loadBmp('volumebox');
+		_bg = bg;
 		bg.scaleX = bg.scaleY = graphicScale;
 		bg.smoothing = true;
 		addChild(bg);
@@ -112,9 +113,27 @@ class FunkinSoundTray extends FlxSoundTray
 		}
 	}
 
+	override function showIncrement():Void
+	{
+		showFunkinBar(true);
+	}
+
+	override function showDecrement():Void
+	{
+		showFunkinBar(false);
+	}
+
+	@:deprecated("show is deprecated")
 	override public function show(up:Bool = false):Void
 	{
 		showFunkinBar(up);
+	}
+
+	override public function screenCenter():Void
+	{
+		scaleX = scaleY = _defaultScale;
+		if (_bg != null)
+			x = 0.5 * (openfl.Lib.current.stage.stageWidth - _bg.width * _defaultScale) - FlxG.game.x;
 	}
 
 	function showFunkinBar(up:Bool = false)
@@ -127,7 +146,7 @@ class FunkinSoundTray extends FlxSoundTray
 		visible = true;
 		active = true;
 
-		var globalVolume:Int = Math.round(FlxG.sound.volume * 10);
+		var globalVolume:Int = volumeSteps();
 		if (FlxG.sound.muted)
 			globalVolume = 0;
 
@@ -145,14 +164,19 @@ class FunkinSoundTray extends FlxSoundTray
 		saveVolume();
 	}
 
+	inline function volumeSteps():Int
+	{
+		return Math.round(FlxG.sound.logToLinear(FlxG.sound.volume) * 10);
+	}
+
 	inline function isSilent():Bool
 	{
-		return FlxG.sound.muted || Math.round(FlxG.sound.volume * 10) <= 0;
+		return FlxG.sound.muted || volumeSteps() <= 0;
 	}
 
 	function updateBars():Void
 	{
-		var globalVolume:Int = Math.round(FlxG.sound.volume * 10);
+		var globalVolume:Int = volumeSteps();
 		if (FlxG.sound.muted)
 			globalVolume = 0;
 

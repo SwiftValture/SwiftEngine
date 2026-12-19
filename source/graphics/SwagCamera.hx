@@ -11,19 +11,11 @@ import openfl.filters.BitmapFilter;
 
 class SwagCamera extends ShaderCamera
 {
-	var lerpElapsed:Float = 1 / 60;
-
 	@:noCompletion final __lastCanvasMatrix = new FlxMatrix();
 	@:noCompletion var __lastCanvasMatrixValid:Bool = false;
 
 	@:noCompletion var __lastFlashSpriteFilters:Array<BitmapFilter> = [];
 	@:noCompletion var __lastFlashSpriteFiltersLength:Int = -1;
-
-	override public function update(elapsed:Float):Void
-	{
-		lerpElapsed = elapsed;
-		super.update(elapsed);
-	}
 
 	@:noCompletion override function __get__bounds():FlxRect
 	{
@@ -103,83 +95,6 @@ class SwagCamera extends ShaderCamera
 		{
 			currItem.render(this);
 			currItem = currItem.next;
-		}
-	}
-
-	override function updateFollow():Void
-	{
-		if (deadzone == null)
-		{
-			target.getMidpoint(_point);
-			_point.addPoint(targetOffset);
-
-			_scrollTarget.set(_point.x - width * 0.5, _point.y - height * 0.5);
-		}
-		else
-		{
-			var edge:Float;
-			var targetX:Float = target.x + targetOffset.x;
-			var targetY:Float = target.y + targetOffset.y;
-
-			if (style == SCREEN_BY_SCREEN)
-			{
-				if (targetX >= viewRight)
-					_scrollTarget.x += viewWidth;
-				else if (targetX + target.width < viewLeft)
-					_scrollTarget.x -= viewWidth;
-
-				if (targetY >= viewBottom)
-					_scrollTarget.y += viewHeight;
-				else if (targetY + target.height < viewTop)
-					_scrollTarget.y -= viewHeight;
-
-				bindScrollPos(_scrollTarget);
-			}
-			else
-			{
-				edge = targetX - deadzone.x;
-
-				if (_scrollTarget.x > edge)
-					_scrollTarget.x = edge;
-
-				edge = targetX + target.width - deadzone.x - deadzone.width;
-
-				if (_scrollTarget.x < edge)
-					_scrollTarget.x = edge;
-
-				edge = targetY - deadzone.y;
-
-				if (_scrollTarget.y > edge)
-					_scrollTarget.y = edge;
-
-				edge = targetY + target.height - deadzone.y - deadzone.height;
-
-				if (_scrollTarget.y < edge)
-					_scrollTarget.y = edge;
-			}
-
-			if ((target is FlxSprite))
-			{
-				if (_lastTargetPosition == null)
-					_lastTargetPosition = FlxPoint.get(target.x, target.y);
-
-				_scrollTarget.x += (target.x - _lastTargetPosition.x) * followLead.x;
-				_scrollTarget.y += (target.y - _lastTargetPosition.y) * followLead.y;
-
-				_lastTargetPosition.x = target.x;
-				_lastTargetPosition.y = target.y;
-			}
-		}
-
-		if (followLerp >= 1.0)
-		{
-			scroll.copyFrom(_scrollTarget);
-		}
-		else if (followLerp > 0.0)
-		{
-			final adjustedLerp:Float = 1.0 - Math.pow(1.0 - followLerp, lerpElapsed * 60);
-
-			scroll.add((_scrollTarget.x - scroll.x) * adjustedLerp, (_scrollTarget.y - scroll.y) * adjustedLerp);
 		}
 	}
 }
