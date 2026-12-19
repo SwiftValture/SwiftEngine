@@ -9,13 +9,6 @@ import flixel.math.FlxPoint;
 import flixel.math.FlxRect;
 import openfl.filters.BitmapFilter;
 
-/**
- * Kamera mit ein paar Performance-Anpassungen.
- *
- * Rotation (scrollAngle), shakeMatrixFix und die dazugehoerigen Hilfsfelder
- * (__angleMatrix, __rotatedBounds, _sin/_cosScrollAngle, ...) stecken im
- * FunkinCrew-flixel-Fork bereits in FlxCamera und werden hier nur benutzt.
- */
 class SwagCamera extends ShaderCamera
 {
 	var lerpElapsed:Float = 1 / 60;
@@ -32,9 +25,6 @@ class SwagCamera extends ShaderCamera
 		super.update(elapsed);
 	}
 
-	/**
-	 * Wie im Fork, aber ohne getRotatedBounds, wenn die Kamera nicht rotiert ist.
-	 */
 	@:noCompletion override function __get__bounds():FlxRect
 	{
 		__rotatedBounds.set(viewMarginLeft, viewMarginTop, viewWidth, viewHeight);
@@ -82,10 +72,6 @@ class SwagCamera extends ShaderCamera
 		return true;
 	}
 
-	/**
-	 * Setzt die Canvas-Matrix nur, wenn sie sich wirklich geaendert hat.
-	 * Die Matrix selbst kommt aus dem Fork (__get__rotated__matrix).
-	 */
 	@:noCompletion function __apply__rotated__matrix():Void
 	{
 		final m = __get__rotated__matrix();
