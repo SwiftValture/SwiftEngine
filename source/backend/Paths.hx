@@ -104,6 +104,11 @@ class Paths
 		return getPath('shaders/$key.frag', TEXT, library);
 	}
 
+	inline static public function vert(key:String, ?library:String)
+	{
+	    return getPath('shaders/$key.vert', TEXT, library);
+	}
+
 	static public function sound(key:String, ?library:String)
 	{
 		return getPath('sounds/$key.$SOUND_EXT', SOUND, library);

@@ -45,7 +45,7 @@ class CustomShader extends FlxShader
 		if (n.toLowerCase().endsWith('.' + ext))
 			n = n.substr(0, n.length - ext.length - 1);
 
-		var id:String = Paths.file('shaders/' + n + '.' + ext);
+		var id:String = ext == 'frag' ? Paths.frag(n) : Paths.vert(n);
 		if (!Assets.exists(id))
 			return null;
 

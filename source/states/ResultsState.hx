@@ -80,6 +80,8 @@ class ResultsState extends MusicBeatState
 
 	var debugSpr:FlxSprite;
 
+	var scrollSpeed:Float = 8;
+
 	public static var fadeInNextState:Bool = false;
 
 	public function new(stats:ResultsStats, ?title:String, ?onExit:Void->Void)
@@ -187,7 +189,7 @@ class ResultsState extends MusicBeatState
 			var pad:Float = shit.height * 1.5;
 			if (i == 1)
 				shit.y = FlxMath.lerp(shit.height, pad, 0.5);
-			shit.velocity.x = 0.5 * i;
+			shit.velocity.x = scrollSpeed * i;
 			shit.spacing.y = pad;
 			shit.visible = false;
 			add(shit);

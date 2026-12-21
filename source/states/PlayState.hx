@@ -1076,6 +1076,7 @@ class PlayState extends MusicBeatState
 				continue;
 
 			sustainTrails.remove(t, true);
+			missedTrails.remove(t);
 
 			if (t.holding)
 			{
@@ -1114,6 +1115,7 @@ class PlayState extends MusicBeatState
 		vocals.volume = 1;
 		playerVocals.volume = 1;
 		vocalsFinished = false;
+		missedTrails = [];
 
 		vwooshOut(!fromDeath);
 		for (i in unspawnIndex...unspawnNotes.length)
@@ -1198,6 +1200,7 @@ class PlayState extends MusicBeatState
 
 	var frozenTweens:Array<FlxTween> = [];
 	var frozenTimers:Array<FlxTimer> = [];
+	var missedTrails:Array<SustainTrail> = [];
 
 	function freezeTweens():Void
 	{
@@ -1798,6 +1801,7 @@ class PlayState extends MusicBeatState
 		if (!penalty)
 			return;
 
+		missedTrails.push(t);
 		health -= 0.0475 + HOLD_DROP_EXTRA_DAMAGE;
 		noteMiss(t.noteDirection);
 	}
@@ -1832,7 +1836,7 @@ class PlayState extends MusicBeatState
 
 			var trailSpeed:Float = noteScrollSpeed / 0.45;
 			t.scrollSpeed = trailSpeed;
-			t.alpha = t.dropped ? 0.3 : 1.0;
+			t.alpha = missedTrails.contains(t) ? 0.3 : 1.0;
 			t.antialiasing = !isPixelStage;
 			t.updateClipping(t.clipTime);
 			var fullyClipped:Bool = !t.visible;
@@ -1875,6 +1879,7 @@ class PlayState extends MusicBeatState
 					strums.endHold(t.noteDirection, t.mustPress, false);
 				}
 
+				missedTrails.remove(t);
 				sustainTrails.remove(t, true);
 				t.destroy();
 			}
